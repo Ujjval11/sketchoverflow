@@ -27,13 +27,11 @@ function PracticeContent() {
   const [timeLeft, setTimeLeft] = useState(60)
   const [isPaused, setIsPaused] = useState(false)
   const [sessionStats, setSessionStats] = useState({ completed: 0, skipped: 0 })
-  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle")
-  const [saveError, setSaveError] = useState("")
-  const skippedRefs = useRef<Set<string>>(new Set())
   const imagesRef = useRef<any[]>([])
   const currentIndexRef = useRef(0)
   const selectedTimeRef = useRef(60)
-  const savedRef = useRef(false)
+  const completedRef = useRef(false)
+  const savingRef = useRef(false)
 
   useEffect(() => {
     fetch("/api/categories")
@@ -63,21 +61,39 @@ function PracticeContent() {
     setStep("time")
   }
 
+  async function saveImage(referenceId: string, duration: number, isSkipped: boolean) {
+    if (savingRef.current) return
+    savingRef.current = true
+    try {
+      await fetch("/api/sessions/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ referenceId, duration, isSkipped }),
+      })
+    } catch {}
+    savingRef.current = false
+  }
+
+  async function completeSession() {
+    if (completedRef.current) return
+    completedRef.current = true
+    try {
+      await fetch("/api/sessions/complete", { method: "POST" })
+    } catch {}
+  }
+
   function resetAll() {
+    completeSession()
     setStep("category")
     setSelectedCat(null)
     setSelectedDifficulty("BEGINNER")
-    setSaveState("idle")
-    setSaveError("")
-    savedRef.current = false
+    completedRef.current = false
   }
 
   async function startPractice(duration: number) {
     setSelectedTime(duration)
     selectedTimeRef.current = duration
-    setSaveError("")
-    setSaveState("idle")
-    savedRef.current = false
+    completedRef.current = false
     const r = await fetch(`/api/references?category=${selectedCat.slug}&duration=${duration}&difficulty=${selectedDifficulty}&limit=50`)
     const d = await r.json()
     const shuffled = shuffle(d.images || [])
@@ -91,11 +107,13 @@ function PracticeContent() {
     currentIndexRef.current = 0
     setTimeLeft(duration)
     setSessionStats({ completed: 0, skipped: 0 })
-    skippedRefs.current = new Set()
     setStep("active")
   }
 
   const advanceImage = useCallback(() => {
+    const idx = currentIndexRef.current
+    const img = imagesRef.current[idx]
+    if (img) saveImage(img.id, selectedTimeRef.current, false)
     setCurrentIndex(prev => {
       const next = prev + 1
       if (next >= imagesRef.current.length) {
@@ -125,7 +143,7 @@ function PracticeContent() {
   function skipImage() {
     const idx = currentIndexRef.current
     const img = imagesRef.current[idx]
-    if (img) skippedRefs.current.add(img.id)
+    if (img) saveImage(img.id, selectedTimeRef.current, true)
     setCurrentIndex(prev => {
       const next = prev + 1
       if (next >= imagesRef.current.length) {
@@ -138,48 +156,6 @@ function PracticeContent() {
     setTimeLeft(selectedTime)
     setSessionStats(s => ({ ...s, skipped: s.skipped + 1 }))
   }
-
-  async function saveSession() {
-    if (savedRef.current) return true
-    savedRef.current = true
-    setSaveState("saving")
-    setSaveError("")
-    try {
-      const allSeen = imagesRef.current.slice(0, currentIndexRef.current + 1)
-      if (allSeen.length === 0) {
-        setSaveState("saved")
-        return true
-      }
-      const res = await fetch("/api/sessions/batch", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          sessions: allSeen.map(img => ({
-            referenceId: img.id,
-            duration: selectedTimeRef.current,
-            isSkipped: skippedRefs.current.has(img.id),
-          })),
-        }),
-      })
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}))
-        throw new Error(body?.error || `Server error (${res.status})`)
-      }
-      setSaveState("saved")
-      return true
-    } catch (e: any) {
-      savedRef.current = false
-      setSaveState("error")
-      setSaveError(e.message || "Failed to save session.")
-      return false
-    }
-  }
-
-  useEffect(() => {
-    if (step === "complete" && saveState === "idle" && !savedRef.current) {
-      saveSession()
-    }
-  }, [step, saveState])
 
   if (loading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading...</div>
 
@@ -254,9 +230,7 @@ function PracticeContent() {
         <div className="flex items-center justify-between mb-4">
           <p className="text-sm text-muted-foreground">{currentIndex + 1} / {images.length}</p>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={resetAll}>
-              Exit
-            </Button>
+            <Button variant="ghost" size="sm" onClick={resetAll}>Exit</Button>
             <div className="text-2xl font-mono font-bold tabular-nums">{timeLeft}s</div>
             <Button variant="outline" size="sm" onClick={() => setIsPaused(!isPaused)}>
               {isPaused ? "Resume" : "Pause"}
@@ -290,21 +264,8 @@ function PracticeContent() {
             <div className="text-sm text-muted-foreground">Skipped</div>
           </div>
         </div>
-        {saveState === "saving" && <p className="text-sm text-muted-foreground">Saving session...</p>}
-        {saveState === "saved" && <p className="text-sm text-green-600 bg-green-500/10 rounded-lg p-3">Session saved!</p>}
-        {saveState === "error" && (
-          <div className="space-y-2">
-            <p className="text-sm text-error bg-error/10 rounded-lg p-3">{saveError}</p>
-            <Button size="sm" variant="outline" onClick={saveSession}>Retry Save</Button>
-          </div>
-        )}
-        <Button size="lg" className="w-full" onClick={resetAll}
-          disabled={saveState === "saving"}>
-          {saveState === "saving" ? "Saving..." : "Practice Again"}
-        </Button>
-        <Button variant="outline" className="w-full" onClick={() => { setStep("category"); setSelectedCat(null); setSaveError(""); setSaveState("idle") }}>
-          Pick New Category
-        </Button>
+        <Button size="lg" className="w-full" onClick={resetAll}>Practice Again</Button>
+        <Button variant="outline" className="w-full" onClick={() => { setStep("category"); setSelectedCat(null); completedRef.current = false }}>Pick New Category</Button>
       </div>
     )
   }
