@@ -27,6 +27,7 @@ function PracticeContent() {
   const [timeLeft, setTimeLeft] = useState(60)
   const [isPaused, setIsPaused] = useState(false)
   const [sessionStats, setSessionStats] = useState({ completed: 0, skipped: 0 })
+  const skippedRefs = useRef<Set<string>>(new Set())
 
   useEffect(() => {
     fetch("/api/categories")
@@ -69,6 +70,7 @@ function PracticeContent() {
     setCurrentIndex(0)
     setTimeLeft(duration)
     setSessionStats({ completed: 0, skipped: 0 })
+    skippedRefs.current = new Set()
     setStep("active")
   }
 
@@ -98,6 +100,9 @@ function PracticeContent() {
   }
 
   function skipImage() {
+    const idx = currentIndex
+    const img = images[idx]
+    if (img) skippedRefs.current.add(img.id)
     setCurrentIndex(prev => {
       if (prev >= images.length - 1) {
         setStep("complete")
@@ -110,13 +115,15 @@ function PracticeContent() {
   }
 
   async function finishSession() {
+    const allSeen = images.slice(0, currentIndex + 1)
     await fetch("/api/sessions/batch", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        sessions: images.slice(0, currentIndex + 1).map(img => ({
+        sessions: allSeen.map(img => ({
           referenceId: img.id,
           duration: selectedTime,
+          isSkipped: skippedRefs.current.has(img.id),
         })),
       }),
     })

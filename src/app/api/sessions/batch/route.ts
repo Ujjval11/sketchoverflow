@@ -18,6 +18,7 @@ export async function POST(request: Request) {
       userId: user.id,
       referenceId: s.referenceId,
       duration: s.duration,
+      isSkipped: s.isSkipped === true,
     }))
 
     await prisma.practiceSession.createMany({ data })

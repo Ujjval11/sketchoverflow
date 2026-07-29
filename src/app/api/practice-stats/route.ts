@@ -46,6 +46,7 @@ export async function GET() {
     const totalTimeSpent = allUserSessions.reduce((sum: number, s: any) => sum + (s.duration || 0), 0)
     const totalSessions = allUserSessions.length
     const completedSessions = allUserSessions.filter((s: any) => !s.isSkipped).length
+    const imagesPracticed = [...new Set(allUserSessions.map((s: any) => s.referenceId))].length
 
     const sessionsByCategory: Record<string, number> = {}
     const sessionsByDifficulty: Record<string, number> = {}
@@ -76,6 +77,7 @@ export async function GET() {
       totalSessions,
       completedSessions,
       totalTimeSpent,
+      imagesPracticed,
       drawingsCount,
       categoriesAccessed: Object.keys(sessionsByCategory).length,
       xpProgress: getXPProgress(dbUser.xp),
