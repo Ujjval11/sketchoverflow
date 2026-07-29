@@ -38,7 +38,7 @@ export async function GET() {
 
     const enriched = users.map((u: any) => {
       const sessions = sessionByUser.get(u.id) || []
-      const totalSessions = sessions.length
+      const totalSessions = [...new Set(sessions.map((s: any) => s.sessionGroup).filter(Boolean))].length
       const totalTimeSpent = sessions.reduce((sum: number, s: any) => sum + (s.duration || 0), 0)
       const uniqueRefIds = [...new Set(sessions.map((s: any) => s.referenceId))]
       const imagesWorked = uniqueRefIds.length

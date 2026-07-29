@@ -104,20 +104,22 @@ model ReferenceImage {
 }
 
 model PracticeSession {
-  id          String   @id @default(cuid())
-  userId      String
-  referenceId String
-  duration    Int
-  isSkipped   Boolean  @default(false)
-  rating      Int?
-  notes       String?
-  startedAt   DateTime @default(now())
-  completedAt DateTime @default(now())
+  id           String   @id @default(cuid())
+  userId       String
+  referenceId  String
+  duration     Int
+  isSkipped    Boolean  @default(false)
+  sessionGroup String?
+  rating       Int?
+  notes        String?
+  startedAt    DateTime @default(now())
+  completedAt  DateTime @default(now())
 
   user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   reference ReferenceImage @relation(fields: [referenceId], references: [id])
 
   @@index([userId])
+  @@index([sessionGroup])
 }
 
 model DrawingSubmission {

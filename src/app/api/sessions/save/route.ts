@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   try {
-    const { referenceId, duration, isSkipped } = await request.json()
+    const { referenceId, duration, isSkipped, sessionGroup } = await request.json()
     if (!referenceId) {
       return NextResponse.json({ error: "referenceId required" }, { status: 400 })
     }
@@ -20,6 +20,7 @@ export async function POST(request: Request) {
         referenceId,
         duration: duration || 0,
         isSkipped: isSkipped === true,
+        sessionGroup: sessionGroup || null,
       },
     })
 

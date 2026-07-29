@@ -130,26 +130,21 @@ export default function ProfilePage() {
             </Card>
           )}
 
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <Card><CardContent className="p-4 text-center">
-              <span className="text-xl">🎨</span>
+              <span className="text-xl">🎯</span>
               <p className="text-xl font-bold mt-1">{s.totalSessions ?? 0}</p>
               <p className="text-xs text-muted-foreground">Sessions</p>
-            </CardContent></Card>
-            <Card><CardContent className="p-4 text-center">
-              <span className="text-xl">✅</span>
-              <p className="text-xl font-bold mt-1">{s.completedSessions ?? 0}</p>
-              <p className="text-xs text-muted-foreground">Completed</p>
-            </CardContent></Card>
-            <Card><CardContent className="p-4 text-center">
-              <span className="text-xl">⏱️</span>
-              <p className="text-xl font-bold mt-1">{fmtDuration(s.totalTimeSpent)}</p>
-              <p className="text-xs text-muted-foreground">Time</p>
             </CardContent></Card>
             <Card><CardContent className="p-4 text-center">
               <span className="text-xl">🖼️</span>
               <p className="text-xl font-bold mt-1">{s.imagesPracticed ?? 0}</p>
               <p className="text-xs text-muted-foreground">Images</p>
+            </CardContent></Card>
+            <Card><CardContent className="p-4 text-center">
+              <span className="text-xl">⏱️</span>
+              <p className="text-xl font-bold mt-1">{fmtDuration(s.totalTimeSpent)}</p>
+              <p className="text-xs text-muted-foreground">Time</p>
             </CardContent></Card>
             <Card><CardContent className="p-4 text-center">
               <span className="text-xl">✏️</span>

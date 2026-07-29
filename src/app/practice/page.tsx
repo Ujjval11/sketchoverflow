@@ -32,6 +32,7 @@ function PracticeContent() {
   const selectedTimeRef = useRef(60)
   const completedRef = useRef(false)
   const savingRef = useRef(false)
+  const groupRef = useRef("")
 
   useEffect(() => {
     fetch("/api/categories")
@@ -68,7 +69,7 @@ function PracticeContent() {
       await fetch("/api/sessions/save", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ referenceId, duration, isSkipped }),
+        body: JSON.stringify({ referenceId, duration, isSkipped, sessionGroup: groupRef.current }),
       })
     } catch {}
     savingRef.current = false
@@ -94,6 +95,7 @@ function PracticeContent() {
     setSelectedTime(duration)
     selectedTimeRef.current = duration
     completedRef.current = false
+    groupRef.current = crypto.randomUUID()
     const r = await fetch(`/api/references?category=${selectedCat.slug}&duration=${duration}&difficulty=${selectedDifficulty}&limit=50`)
     const d = await r.json()
     const shuffled = shuffle(d.images || [])
