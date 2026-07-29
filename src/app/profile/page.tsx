@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Avatar } from "@/components/ui/avatar"
 import { updateProfile, uploadAvatar, updateTheme } from "@/lib/supabase/actions"
 import { useTheme } from "@/components/theme-provider"
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 
 export default function ProfilePage() {
   const { user } = useAuth()
@@ -16,9 +16,9 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<any>(null)
   const [stats, setStats] = useState<any>(null)
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
-  const [editOpen, setEditOpen] = useState(false)
   const [message, setMessage] = useState("")
   const [tab, setTab] = useState<"overview" | "settings">("overview")
+  const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     Promise.all([
@@ -53,7 +53,11 @@ export default function ProfilePage() {
     else if (res?.error) setMessage(res.error)
   }
 
-  async function handleAvatar(form: FormData) {
+  async function handleAvatar(file: File) {
+    if (!file) return
+    setMessage("")
+    const form = new FormData()
+    form.append("avatar", file)
     const res = await uploadAvatar(form)
     if (res?.avatarUrl) setAvatarUrl(res.avatarUrl)
     else setMessage(res?.error || "Upload failed")
@@ -74,9 +78,9 @@ export default function ProfilePage() {
     <div className="mx-auto max-w-5xl px-4 py-8 space-y-6">
       <div className="flex gap-2">
         <button onClick={() => setTab("overview")}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${tab === "overview" ? "bg-primary text-primary-foreground shadow-sm" : "bg-muted hover:bg-muted/80"}`}>Overview</button>
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${tab === "overview" ? "bg-primary text-primary-foreground shadow-sm" : "bg-muted hover:bg-muted/80"}`}>Stats</button>
         <button onClick={() => setTab("settings")}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${tab === "settings" ? "bg-primary text-primary-foreground shadow-sm" : "bg-muted hover:bg-muted/80"}`}>Settings</button>
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${tab === "settings" ? "bg-primary text-primary-foreground shadow-sm" : "bg-muted hover:bg-muted/80"}`}>Edit Profile</button>
       </div>
 
       {tab === "overview" && (
@@ -128,23 +132,28 @@ export default function ProfilePage() {
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <Card><CardContent className="p-4 text-center">
-              <p className="text-xl font-bold">{s.totalSessions ?? 0}</p>
+              <span className="text-xl">🎨</span>
+              <p className="text-xl font-bold mt-1">{s.totalSessions ?? 0}</p>
               <p className="text-xs text-muted-foreground">Sessions</p>
             </CardContent></Card>
             <Card><CardContent className="p-4 text-center">
-              <p className="text-xl font-bold">{s.completedSessions ?? 0}</p>
+              <span className="text-xl">✅</span>
+              <p className="text-xl font-bold mt-1">{s.completedSessions ?? 0}</p>
               <p className="text-xs text-muted-foreground">Completed</p>
             </CardContent></Card>
             <Card><CardContent className="p-4 text-center">
-              <p className="text-xl font-bold">{fmtDuration(s.totalTimeSpent)}</p>
+              <span className="text-xl">⏱️</span>
+              <p className="text-xl font-bold mt-1">{fmtDuration(s.totalTimeSpent)}</p>
               <p className="text-xs text-muted-foreground">Time</p>
             </CardContent></Card>
             <Card><CardContent className="p-4 text-center">
-              <p className="text-xl font-bold">{s.drawingsCount ?? 0}</p>
+              <span className="text-xl">🖼️</span>
+              <p className="text-xl font-bold mt-1">{s.drawingsCount ?? 0}</p>
               <p className="text-xs text-muted-foreground">Drawings</p>
             </CardContent></Card>
             <Card><CardContent className="p-4 text-center">
-              <p className="text-xl font-bold">{s.categoriesAccessed ?? 0}</p>
+              <span className="text-xl">📂</span>
+              <p className="text-xl font-bold mt-1">{s.categoriesAccessed ?? 0}</p>
               <p className="text-xs text-muted-foreground">Categories</p>
             </CardContent></Card>
           </div>
@@ -212,8 +221,6 @@ export default function ProfilePage() {
             )}
           </div>
 
-
-
           {s.achievements?.length > 0 && (
             <div>
               <h2 className="text-lg font-bold mb-3">Achievements</h2>
@@ -238,32 +245,31 @@ export default function ProfilePage() {
           {message && <p className="text-sm bg-gradient-to-r from-primary/10 to-secondary/10 text-primary rounded-lg p-3">{message}</p>}
 
           <Card>
-            <CardHeader><CardTitle>Avatar</CardTitle></CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-4">
-                <div className="ring-2 ring-primary/20 rounded-full">
-                  <Avatar src={avatarUrl} name={user.name || user.email} size="lg" />
-                </div>
-                <form action={handleAvatar} className="flex items-center gap-3">
-                  <input type="file" name="avatar" accept="image/*" className="text-sm" />
-                  <Button type="submit" size="sm">Upload</Button>
-                </form>
+            <CardHeader><CardTitle>Profile Picture</CardTitle></CardHeader>
+            <CardContent className="flex items-center gap-6">
+              <div className="ring-2 ring-primary/20 rounded-full shrink-0">
+                <Avatar src={avatarUrl} name={user.name || user.email} size="lg" />
+              </div>
+              <div className="space-y-2">
+                <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) handleAvatar(f) }} />
+                <Button type="button" onClick={() => fileRef.current?.click()}>Choose Photo</Button>
+                <p className="text-xs text-muted-foreground">JPG, PNG or GIF. 1MB max.</p>
               </div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader><CardTitle>Profile Information</CardTitle></CardHeader>
+            <CardHeader><CardTitle>Personal Info</CardTitle></CardHeader>
             <CardContent>
               <form action={handleProfile} className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Name</Label>
+                    <Label>Full Name</Label>
                     <Input name="name" defaultValue={user.name || ""} />
                   </div>
                   <div className="space-y-2">
                     <Label>Email</Label>
-                    <Input value={user.email} disabled />
+                    <Input value={user.email} disabled className="opacity-60" />
                   </div>
                   <div className="space-y-2">
                     <Label>Age</Label>
@@ -286,58 +292,62 @@ export default function ProfilePage() {
                   <Label>Bio</Label>
                   <textarea name="bio" defaultValue={profileData?.bio || ""} className="flex h-20 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm resize-none" />
                 </div>
-                <div className="border-t border-border pt-4">
-                  <p className="text-sm font-semibold mb-3">Art & Education</p>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label>Skill Level</Label>
-                      <select name="educationLevel" defaultValue={profileData?.educationLevel || ""}
-                        className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm">
-                        <option value="">Select</option>
-                        {["Beginner", "Intermediate", "Advanced", "Professional"].map(o => <option key={o} value={o.toLowerCase()}>{o}</option>)}
-                      </select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Institution</Label>
-                      <Input name="institution" defaultValue={profileData?.institution || ""} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Study Mode</Label>
-                      <select name="studyMode" defaultValue={profileData?.studyMode || ""}
-                        className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm">
-                        <option value="">Select</option>
-                        <option value="self-taught">Self-taught</option>
-                        <option value="online">Online Courses</option>
-                        <option value="formal">Formal Education</option>
-                        <option value="mentorship">Mentorship</option>
-                      </select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Exam Prep</Label>
-                      <Input name="exam" defaultValue={profileData?.exam || ""} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Art Style</Label>
-                      <select name="interests" defaultValue={profileData?.interests || ""}
-                        className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm">
-                        <option value="">Select</option>
-                        {["Realism", "Anime/Manga", "Cartoon", "Abstract", "Portrait", "Fantasy", "Sketching", "Digital Art"].map(s => <option key={s} value={s}>{s}</option>)}
-                      </select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Goals</Label>
-                      <select name="goals" defaultValue={profileData?.goals || ""}
-                        className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm">
-                        <option value="">Select</option>
-                        <option value="practice">Daily Practice</option>
-                        <option value="hobby">Hobby / Fun</option>
-                        <option value="professional">Professional Growth</option>
-                        <option value="exam">Exam / Portfolio Prep</option>
-                      </select>
-                    </div>
+                <Button type="submit" className="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">Save</Button>
+              </form>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle>Art Profile</CardTitle></CardHeader>
+            <CardContent>
+              <form action={handleProfile} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Skill Level</Label>
+                    <select name="educationLevel" defaultValue={profileData?.educationLevel || ""}
+                      className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm">
+                      <option value="">Select</option>
+                      {["beginner", "intermediate", "advanced", "professional"].map(o => (
+                        <option key={o} value={o}>{o.charAt(0).toUpperCase() + o.slice(1)}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Primary Style</Label>
+                    <select name="interests" defaultValue={profileData?.interests || ""}
+                      className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm">
+                      <option value="">Select</option>
+                      {["Realism", "Anime/Manga", "Cartoon", "Abstract", "Portrait", "Fantasy", "Sketching", "Digital Art"].map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Study Mode</Label>
+                    <select name="studyMode" defaultValue={profileData?.studyMode || ""}
+                      className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm">
+                      <option value="">Select</option>
+                      <option value="self-taught">Self-taught</option>
+                      <option value="online">Online Courses</option>
+                      <option value="formal">Formal Education</option>
+                      <option value="mentorship">Mentorship</option>
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Goals</Label>
+                    <select name="goals" defaultValue={profileData?.goals || ""}
+                      className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm">
+                      <option value="">Select</option>
+                      <option value="practice">Daily Practice</option>
+                      <option value="hobby">Hobby / Fun</option>
+                      <option value="professional">Professional Growth</option>
+                      <option value="exam">Portfolio Prep</option>
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Institution</Label>
+                    <Input name="institution" defaultValue={profileData?.institution || ""} />
                   </div>
                 </div>
-                <Button type="submit" className="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">Save Changes</Button>
+                <Button type="submit" className="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">Save</Button>
               </form>
             </CardContent>
           </Card>

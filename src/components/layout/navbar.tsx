@@ -68,8 +68,8 @@ export function Navbar() {
                       <Avatar src={user.avatarUrl} name={user.name || user.email} size="sm" />
                       <span className="truncate">{user.name || user.email}</span>
                     </div>
-                    <Link href="/profile" className="block px-3 py-2 text-sm hover:bg-muted transition-colors" onClick={() => setDropdownOpen(false)}><span className="mr-1.5">🎨</span> My Studio</Link>
-                    {user.role === "admin" && <Link href="/admin" className="block px-3 py-2 text-sm hover:bg-muted transition-colors" onClick={() => setDropdownOpen(false)}><span className="mr-1.5">🛠️</span> Admin</Link>}
+                    <Link href="/profile" className="block px-3 py-2 text-sm hover:bg-muted transition-colors" onClick={() => setDropdownOpen(false)}><span className="mr-1.5">👤</span> Profile</Link>
+                    {user.role === "admin" && <Link href="/admin" className="block px-3 py-2 text-sm hover:bg-muted transition-colors" onClick={() => setDropdownOpen(false)}><span className="mr-1.5">⚙️</span> Admin</Link>}
                     <hr className="border-border my-1" />
                     <form action={signOut}>
                       <button type="submit" className="w-full text-left px-3 py-2 text-sm text-error hover:bg-muted transition-colors font-medium">Sign Out</button>
@@ -101,8 +101,8 @@ export function Navbar() {
                 <Avatar src={user.avatarUrl} name={user.name || user.email} size="sm" />
                 <span className="text-sm font-medium truncate">{user.name || user.email}</span>
               </div>
-              <Link href="/profile" className="block text-sm" onClick={() => setMobileOpen(false)}><span className="mr-1">🎨</span> My Studio</Link>
-              {user.role === "admin" && <Link href="/admin" className="block text-sm" onClick={() => setMobileOpen(false)}><span className="mr-1">🛠️</span> Admin</Link>}
+              <Link href="/profile" className="block text-sm" onClick={() => setMobileOpen(false)}><span className="mr-1">👤</span> Profile</Link>
+              {user.role === "admin" && <Link href="/admin" className="block text-sm" onClick={() => setMobileOpen(false)}><span className="mr-1">⚙️</span> Admin</Link>}
               <form action={signOut}>
                 <Button type="submit" variant="ghost" size="sm" className="text-error">Sign Out</Button>
               </form>
