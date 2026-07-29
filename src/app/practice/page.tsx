@@ -27,7 +27,11 @@ function PracticeContent() {
   const [timeLeft, setTimeLeft] = useState(60)
   const [isPaused, setIsPaused] = useState(false)
   const [sessionStats, setSessionStats] = useState({ completed: 0, skipped: 0 })
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState("")
   const skippedRefs = useRef<Set<string>>(new Set())
+  const imagesRef = useRef<any[]>([])
+  const currentIndexRef = useRef(0)
 
   useEffect(() => {
     fetch("/api/categories")
@@ -59,6 +63,7 @@ function PracticeContent() {
 
   async function startPractice(duration: number) {
     setSelectedTime(duration)
+    setSaveError("")
     const r = await fetch(`/api/references?category=${selectedCat.slug}&duration=${duration}&difficulty=${selectedDifficulty}&limit=50`)
     const d = await r.json()
     const shuffled = shuffle(d.images || [])
@@ -67,12 +72,27 @@ function PracticeContent() {
       return
     }
     setImages(shuffled)
+    imagesRef.current = shuffled
     setCurrentIndex(0)
+    currentIndexRef.current = 0
     setTimeLeft(duration)
     setSessionStats({ completed: 0, skipped: 0 })
     skippedRefs.current = new Set()
     setStep("active")
   }
+
+  const advanceImage = useCallback(() => {
+    setCurrentIndex(prev => {
+      const next = prev + 1
+      if (next >= imagesRef.current.length) {
+        setStep("complete")
+        return prev
+      }
+      currentIndexRef.current = next
+      return next
+    })
+    setSessionStats(s => ({ ...s, completed: s.completed + 1 }))
+  }, [])
 
   useEffect(() => {
     if (step !== "active" || isPaused) return
@@ -86,50 +106,60 @@ function PracticeContent() {
       })
     }, 1000)
     return () => clearInterval(timer)
-  }, [step, isPaused, selectedTime])
-
-  function advanceImage() {
-    setCurrentIndex(prev => {
-      if (prev >= images.length - 1) {
-        setStep("complete")
-        return prev
-      }
-      return prev + 1
-    })
-    setSessionStats(s => ({ ...s, completed: s.completed + 1 }))
-  }
+  }, [step, isPaused, selectedTime, advanceImage])
 
   function skipImage() {
-    const idx = currentIndex
-    const img = images[idx]
+    const idx = currentIndexRef.current
+    const img = imagesRef.current[idx]
     if (img) skippedRefs.current.add(img.id)
     setCurrentIndex(prev => {
-      if (prev >= images.length - 1) {
+      const next = prev + 1
+      if (next >= imagesRef.current.length) {
         setStep("complete")
         return prev
       }
-      return prev + 1
+      currentIndexRef.current = next
+      return next
     })
     setTimeLeft(selectedTime)
     setSessionStats(s => ({ ...s, skipped: s.skipped + 1 }))
   }
 
   async function finishSession() {
-    const allSeen = images.slice(0, currentIndex + 1)
-    await fetch("/api/sessions/batch", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        sessions: allSeen.map(img => ({
-          referenceId: img.id,
-          duration: selectedTime,
-          isSkipped: skippedRefs.current.has(img.id),
-        })),
-      }),
-    })
-    setStep("category")
-    setSelectedCat(null)
-    setSelectedDifficulty("BEGINNER")
+    setSaving(true)
+    setSaveError("")
+    try {
+      const allSeen = imagesRef.current.slice(0, currentIndexRef.current + 1)
+      if (allSeen.length === 0) {
+        setStep("category")
+        setSelectedCat(null)
+        setSelectedDifficulty("BEGINNER")
+        setSaving(false)
+        return
+      }
+      const res = await fetch("/api/sessions/batch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sessions: allSeen.map(img => ({
+            referenceId: img.id,
+            duration: selectedTime,
+            isSkipped: skippedRefs.current.has(img.id),
+          })),
+        }),
+      })
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}))
+        throw new Error(body?.error || `Server error (${res.status})`)
+      }
+      setStep("category")
+      setSelectedCat(null)
+      setSelectedDifficulty("BEGINNER")
+    } catch (e: any) {
+      setSaveError(e.message || "Failed to save session. Try again.")
+    } finally {
+      setSaving(false)
+    }
   }
 
   if (loading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading...</div>
@@ -241,8 +271,9 @@ function PracticeContent() {
             <div className="text-sm text-muted-foreground">Skipped</div>
           </div>
         </div>
-        <Button size="lg" className="w-full" onClick={finishSession}>Save & Finish</Button>
-        <Button variant="outline" className="w-full" onClick={() => { setStep("category"); setSelectedCat(null) }}>Practice Again</Button>
+        {saveError && <p className="text-sm text-error bg-error/10 rounded-lg p-3">{saveError}</p>}
+        <Button size="lg" className="w-full" onClick={finishSession} disabled={saving}>{saving ? "Saving..." : "Save & Finish"}</Button>
+        <Button variant="outline" className="w-full" onClick={() => { setStep("category"); setSelectedCat(null); setSaveError("") }}>Practice Again</Button>
       </div>
     )
   }
