@@ -212,25 +212,7 @@ export default function ProfilePage() {
             )}
           </div>
 
-          <div>
-            <h2 className="text-lg font-bold mb-3">Recent Sessions</h2>
-            <div className="space-y-2">
-              {s.recentSessions?.length > 0 ? s.recentSessions.map((sess: any) => (
-                <Card key={sess.id}>
-                  <CardContent className="p-4 flex items-center justify-between">
-                    <div>
-                      <p className="font-medium">{sess.category}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {sess.duration}s · {new Date(sess.completedAt).toLocaleDateString()}
-                        {sess.difficulty && <span className={`ml-2 text-xs px-1.5 py-0.5 rounded ${sess.difficulty === "BEGINNER" ? "bg-green-500/10 text-green-600" : sess.difficulty === "INTERMEDIATE" ? "bg-amber-500/10 text-amber-600" : "bg-red-500/10 text-red-600"}`}>{sess.difficulty === "BEGINNER" ? "Starter" : sess.difficulty === "INTERMEDIATE" ? "Intermediate" : "Pro"}</span>}
-                      </p>
-                    </div>
-                    <span className={`text-sm font-medium ${sess.isSkipped ? "text-muted-foreground" : "text-green-600"}`}>{sess.isSkipped ? "Skipped" : "Done"}</span>
-                  </CardContent>
-                </Card>
-              )) : <p className="text-sm text-muted-foreground">No sessions yet</p>}
-            </div>
-          </div>
+
 
           {s.achievements?.length > 0 && (
             <div>
