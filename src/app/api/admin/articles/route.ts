@@ -27,17 +27,13 @@ export async function GET(request: Request) {
     if (id) {
       const article = await prisma.article.findUnique({ where: { id } })
       if (!article) return NextResponse.json({ error: "Not found" }, { status: 404 })
-      const author = await prisma.user.findUnique({ where: { id: (article as any).authorId }, select: "name,email" })
-      return NextResponse.json({ article: { ...article, author } })
+      return NextResponse.json({ article })
     }
 
     const articles = await prisma.article.findMany({
       orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
     })
-    const authors = await prisma.user.findMany({ select: "id,name" })
-    const authorMap = new Map(authors.map((a: any) => [a.id, a]))
-    const enriched = (articles as any[]).map(a => ({ ...a, author: authorMap.get(a.authorId) || null }))
-    return NextResponse.json({ articles: enriched })
+    return NextResponse.json({ articles })
   } catch (e: any) {
     return NextResponse.json({ error: e.message || "Internal error" }, { status: 500 })
   }

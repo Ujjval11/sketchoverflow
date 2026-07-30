@@ -89,8 +89,6 @@ export function ArticlesSection() {
                       </p>
                     )}
                     <div className="flex items-center gap-2 text-xs text-muted-foreground pt-2 border-t border-border">
-                      <span>{article.author?.name || "SketchOverFlow"}</span>
-                      <span aria-hidden="true">·</span>
                       <time dateTime={article.createdAt}>
                         {new Date(article.createdAt).toLocaleDateString("en-US", {
                           month: "short",

@@ -8,8 +8,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
       where: { slug, isPublished: true },
     })
     if (!article) return NextResponse.json({ error: "Not found" }, { status: 404 })
-    const author = await prisma.user.findUnique({ where: { id: (article as any).authorId }, select: "name,avatarUrl" })
-    return NextResponse.json({ article: { ...article, author } })
+    return NextResponse.json({ article })
   } catch (e: any) {
     return NextResponse.json({ error: e.message || "Internal error" }, { status: 500 })
   }
