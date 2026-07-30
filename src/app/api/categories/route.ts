@@ -20,7 +20,6 @@ const CATEGORY_ICONS: Record<string, string> = {
   "gesture-drawing": "✍️",
   "fashion-illustration": "👗",
   "product-sketching": "💡",
-  "perspective": "📐",
   "memory-drawing": "🧠",
 }
 
