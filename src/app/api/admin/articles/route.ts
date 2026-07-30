@@ -75,7 +75,7 @@ export async function POST(request: Request) {
     }
 
     const article = await prisma.article.create({
-      data: { title, slug, excerpt, content, imageUrl, authorId: admin.id, isPublished, sortOrder },
+      data: { title, slug, excerpt, content, imageUrl, authorId: admin.id, isPublished, sortOrder, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
     })
     return NextResponse.json({ article }, { status: 201 })
   } catch (e: any) {
@@ -117,7 +117,7 @@ export async function PUT(request: Request) {
       data.imageUrl = urlData.publicUrl
     }
 
-    const article = await prisma.article.update({ where: { id }, data })
+    const article = await prisma.article.update({ where: { id }, data: { ...data, updatedAt: new Date().toISOString() } })
     return NextResponse.json({ article })
   } catch (e: any) {
     return NextResponse.json({ error: e.message || "Failed" }, { status: 500 })

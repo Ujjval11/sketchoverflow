@@ -95,8 +95,6 @@ function createModel(name: string) {
     create: async (opts: { data: any; select?: any }): Promise<any> => retry(async () => {
       const data = { ...opts.data }
       if (!data.id) data.id = genId()
-      if (!data.createdAt) data.createdAt = new Date().toISOString()
-      if (!data.updatedAt) data.updatedAt = new Date().toISOString()
       const q = model(name).insert(data).select(prismaSelectToStr(opts.select))
       const { data: result, error } = await q.single()
       handleError(error)
@@ -104,7 +102,7 @@ function createModel(name: string) {
     }),
 
     update: async (opts: { where: any; data: any }): Promise<any> => retry(async () => {
-      const updateData: Record<string, any> = { updatedAt: new Date().toISOString() }
+      const updateData: Record<string, any> = {}
       for (const [k, v] of Object.entries(opts.data)) {
         const val = v as any
         if (typeof val === "object" && val !== null && "increment" in val) {
