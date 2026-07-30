@@ -39,6 +39,7 @@ export default function AdminPage() {
   })
 
   const [apiError, setApiError] = useState("")
+  const [articleError, setArticleError] = useState("")
   const [showcaseImages, setShowcaseImages] = useState<any[]>([])
   const [showcaseUploading, setShowcaseUploading] = useState(false)
   const [showcaseFile, setShowcaseFile] = useState<File | null>(null)
@@ -278,6 +279,7 @@ export default function AdminPage() {
 
   async function saveArticle(e: React.FormEvent) {
     e.preventDefault()
+    setArticleError("")
     if (!articleForm.title.trim() || !articleForm.content.trim()) return
     const formData = new FormData()
     formData.set("title", articleForm.title)
@@ -291,7 +293,12 @@ export default function AdminPage() {
     const method = articleForm.id ? "PUT" : "POST"
     if (articleForm.id) formData.set("id", articleForm.id)
 
-    await fetch("/api/admin/articles", { method, body: formData })
+    const res = await fetch("/api/admin/articles", { method, body: formData })
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}))
+      setArticleError(body?.error || `Server error (${res.status})`)
+      return
+    }
     resetArticleForm()
     loadArticles()
   }
@@ -639,6 +646,7 @@ export default function AdminPage() {
 
       {activeTab === "articles" && (
         <div className="space-y-6">
+          {articleError && <p className="text-sm text-error bg-error/10 rounded-lg p-3">{articleError}</p>}
           <div className="flex items-center justify-between">
             <p className="text-sm text-muted-foreground">{articles.length} articles</p>
             <Button onClick={() => { resetArticleForm(); setShowArticleForm(!showArticleForm) }}>
