@@ -51,8 +51,6 @@ export default function ArticlePage() {
       <div className="space-y-4">
         <h1 className="text-3xl sm:text-4xl font-bold">{article.title}</h1>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <span>{article.author?.name || "Anonymous"}</span>
-          <span>·</span>
           <time dateTime={article.createdAt}>
             {new Date(article.createdAt).toLocaleDateString("en-US", {
               year: "numeric", month: "long", day: "numeric",

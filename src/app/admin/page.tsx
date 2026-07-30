@@ -709,7 +709,7 @@ export default function AdminPage() {
                       </span>
                     </div>
                     {a.excerpt && <p className="text-xs text-muted-foreground truncate">{a.excerpt}</p>}
-                    <p className="text-[10px] text-muted-foreground">/{a.slug} · {a.author?.name || "Anonymous"}</p>
+                    <p className="text-[10px] text-muted-foreground">/{a.slug}</p>
                   </div>
                   <div className="flex gap-1 shrink-0">
                     <button onClick={() => editArticle(a)} className="px-2 py-0.5 rounded border border-border hover:bg-muted text-xs">Edit</button>
