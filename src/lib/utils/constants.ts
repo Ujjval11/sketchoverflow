@@ -13,6 +13,7 @@ export const TIMER_OPTIONS = [
   { label: "1m", value: 60 },
   { label: "2m", value: 120 },
   { label: "5m", value: 300 },
+  { label: "10m", value: 600 },
   { label: "20m", value: 1200 },
   { label: "30m", value: 1800 },
   { label: "60m", value: 3600 },
