@@ -912,7 +912,6 @@ function ImageCard({ group, onToggleDuration, onDisable, onDelete, timerPreset }
               </span>
             )
           })}
-          ))}
         </div>
       )}
     </div>
