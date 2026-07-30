@@ -25,6 +25,7 @@ export async function GET() {
       description: c.description,
       imageCount: (await prisma.referenceImage.count({ where: { categoryId: c.id } })),
       sortOrder: c.sortOrder,
+      timerPreset: c.timerPreset || "standard",
     })))
     return NextResponse.json({ categories: result })
   } catch (e: any) {
@@ -36,9 +37,9 @@ export async function POST(request: Request) {
   const admin = await checkAdmin()
   if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   try {
-    const { name, description, sortOrder } = await request.json()
+    const { name, description, sortOrder, timerPreset } = await request.json()
     const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
-    const cat = await prisma.category.create({ data: { name, slug, description, sortOrder: sortOrder || 0 } })
+    const cat = await prisma.category.create({ data: { name, slug, description, sortOrder: sortOrder || 0, timerPreset: timerPreset || "standard" } })
     return NextResponse.json({ category: cat }, { status: 201 })
   } catch (e: any) {
     return NextResponse.json({ error: e.message || "Failed" }, { status: 400 })
@@ -49,9 +50,9 @@ export async function PUT(request: Request) {
   const admin = await checkAdmin()
   if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   try {
-    const { id, name, description, sortOrder } = await request.json()
+    const { id, name, description, sortOrder, timerPreset } = await request.json()
     const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
-    const cat = await prisma.category.update({ where: { id }, data: { name, slug, description, sortOrder } })
+    const cat = await prisma.category.update({ where: { id }, data: { name, slug, description, sortOrder, timerPreset: timerPreset || "standard" } })
     return NextResponse.json({ category: cat })
   } catch (e: any) {
     return NextResponse.json({ error: e.message || "Failed" }, { status: 400 })

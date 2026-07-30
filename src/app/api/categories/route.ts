@@ -20,6 +20,8 @@ const CATEGORY_ICONS: Record<string, string> = {
   "gesture-drawing": "✍️",
   "fashion-illustration": "👗",
   "product-sketching": "💡",
+  "perspective": "📐",
+  "memory-drawing": "🧠",
 }
 
 export async function GET() {
@@ -35,6 +37,7 @@ export async function GET() {
       description: c.description,
       imageCount: await prisma.referenceImage.count({ where: { categoryId: c.id, isPublished: true } }),
       sortOrder: c.sortOrder,
+      timerPreset: c.timerPreset || "standard",
     })))
     return NextResponse.json({ categories: result })
   } catch (e: any) {

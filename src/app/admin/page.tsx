@@ -17,7 +17,7 @@ export default function AdminPage() {
   const [analytics, setAnalytics] = useState<any>({})
   const [loading, setLoading] = useState(false)
   const [challenges, setChallenges] = useState<any[]>([])
-  const [catForm, setCatForm] = useState({ name: "", description: "", sortOrder: 0, id: "" })
+  const [catForm, setCatForm] = useState({ name: "", description: "", sortOrder: 0, id: "", timerPreset: "standard" })
   const [showCatForm, setShowCatForm] = useState(false)
   const [sectionFiles, setSectionFiles] = useState<Record<string, FileList | null>>({})
   const [sectionUploading, setSectionUploading] = useState<string | null>(null)
@@ -111,7 +111,7 @@ export default function AdminPage() {
     await fetch("/api/admin/categories", {
       method,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(catForm),
+      body: JSON.stringify({ name: catForm.name, description: catForm.description, sortOrder: catForm.sortOrder, id: catForm.id, timerPreset: catForm.timerPreset }),
     })
     setCatForm({ name: "", description: "", sortOrder: 0, id: "" })
     setShowCatForm(false)
@@ -390,7 +390,7 @@ export default function AdminPage() {
           {!loading && (<>
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">{categories.length} categories</p>
-              <Button onClick={() => { setCatForm({ name: "", description: "", sortOrder: 0, id: "" }); setShowCatForm(!showCatForm) }}>
+              <Button onClick={() => { setCatForm({ name: "", description: "", sortOrder: 0, id: "", timerPreset: "standard" }); setShowCatForm(!showCatForm) }}>
                 {showCatForm ? "Cancel" : "+ Add Category"}
               </Button>
             </div>
@@ -413,6 +413,14 @@ export default function AdminPage() {
                   <div className="space-y-2">
                     <Label>Description</Label>
                     <Input value={catForm.description} onChange={(e) => setCatForm({ ...catForm, description: e.target.value })} placeholder="Optional" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Timer Preset</Label>
+                    <select value={catForm.timerPreset} onChange={(e) => setCatForm({ ...catForm, timerPreset: e.target.value })}
+                      className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm">
+                      <option value="standard">Standard (30s, 1m, 2m, 5m)</option>
+                      <option value="long">Long (5m, 10m, 20m, 30m)</option>
+                    </select>
                   </div>
                   <div className="flex gap-2">
                     <Button type="submit">{catForm.id ? "Update" : "Create"}</Button>
@@ -439,7 +447,7 @@ export default function AdminPage() {
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={() => { setCatForm({ name: cat.name, description: cat.description || "", sortOrder: cat.sortOrder, id: cat.id }); setShowCatForm(true) }}
+                  <button onClick={() => { setCatForm({ name: cat.name, description: cat.description || "", sortOrder: cat.sortOrder, id: cat.id, timerPreset: cat.timerPreset || "standard" }); setShowCatForm(true) }}
                     className="text-xs px-2 py-1 rounded border border-border hover:bg-muted">Edit</button>
                   <button onClick={() => deleteCategory(cat.id)}
                     className="text-xs px-2 py-1 rounded border border-error/30 text-error hover:bg-error/5">Delete</button>
@@ -474,7 +482,7 @@ export default function AdminPage() {
                         {diffGroups.length > 0 ? (
                           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
                             {diffGroups.map((group: any) => (
-                              <ImageCard key={group.key} group={group} onToggleDuration={toggleDuration} onDisable={disableGroup} onDelete={deleteGroup} />
+                              <ImageCard key={group.key} group={group} onToggleDuration={toggleDuration} onDisable={disableGroup} onDelete={deleteGroup} timerPreset={cat.timerPreset || "standard"} />
                             ))}
                           </div>
                         ) : (
@@ -497,7 +505,7 @@ export default function AdminPage() {
                       <div className="p-3">
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
                           {other.map((group: any) => (
-                            <ImageCard key={group.key} group={group} onToggleDuration={toggleDuration} onDisable={disableGroup} onDelete={deleteGroup} />
+                            <ImageCard key={group.key} group={group} onToggleDuration={toggleDuration} onDisable={disableGroup} onDelete={deleteGroup} timerPreset={cat.timerPreset || "standard"} />
                           ))}
                         </div>
                       </div>
@@ -855,10 +863,15 @@ export default function AdminPage() {
   )
 }
 
-function ImageCard({ group, onToggleDuration, onDisable, onDelete }: {
-  group: any; onToggleDuration: (group: any, duration: number) => void; onDisable: (group: any) => void; onDelete: (group: any) => void
+const TIMER_PRESETS: Record<string, { value: number; label: string }[]> = {
+  standard: [{ value: 30, label: "30s" }, { value: 60, label: "1m" }, { value: 120, label: "2m" }, { value: 300, label: "5m" }],
+  long: [{ value: 300, label: "5m" }, { value: 600, label: "10m" }, { value: 1200, label: "20m" }, { value: 1800, label: "30m" }],
+}
+
+function ImageCard({ group, onToggleDuration, onDisable, onDelete, timerPreset }: {
+  group: any; onToggleDuration: (group: any, duration: number) => void; onDisable: (group: any) => void; onDelete: (group: any) => void; timerPreset?: string
 }) {
-  const TIMER_BUTTONS = [30, 60, 120, 300] as const
+  const timerButtons = TIMER_PRESETS[timerPreset || "standard"]
   const activeDurations: number[] = group.activeDurations || []
   return (
     <div className="group relative rounded-lg overflow-hidden border border-border bg-muted/30">
@@ -866,15 +879,15 @@ function ImageCard({ group, onToggleDuration, onDisable, onDelete }: {
         <img src={group.url} alt="" className="w-full h-full object-cover" />
       </div>
       <div className="absolute inset-x-0 bottom-0 flex flex-wrap gap-0.5 p-1 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
-        {TIMER_BUTTONS.map((t) => {
-          const isActive = activeDurations.includes(t)
+        {timerButtons.map(({ value, label }) => {
+          const isActive = activeDurations.includes(value)
           return (
-            <button key={t} onClick={() => onToggleDuration(group, t)}
+            <button key={value} onClick={() => onToggleDuration(group, value)}
               className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
                 isActive ? "bg-primary text-white" : "bg-white/80 text-black hover:bg-white"
               }`}
             >
-              {t === 30 ? "30s" : t === 60 ? "1m" : t === 120 ? "2m" : "5m"}
+              {label}
             </button>
           )
         })}
@@ -891,10 +904,14 @@ function ImageCard({ group, onToggleDuration, onDisable, onDelete }: {
       </div>
       {activeDurations.length > 0 && (
         <div className="absolute top-1 left-1 flex gap-1 flex-wrap">
-          {activeDurations.map((d: number) => (
-            <span key={d} className="text-[10px] px-1 py-0.5 rounded bg-primary/80 text-white font-medium">
-              {d === 30 ? "30s" : d === 60 ? "1m" : d === 120 ? "2m" : d === 300 ? "5m" : `${d}s`}
-            </span>
+          {activeDurations.map((d: number) => {
+            const btn = timerButtons.find(b => b.value === d)
+            return (
+              <span key={d} className="text-[10px] px-1 py-0.5 rounded bg-primary/80 text-white font-medium">
+                {btn?.label || `${d}s`}
+              </span>
+            )
+          })}
           ))}
         </div>
       )}
