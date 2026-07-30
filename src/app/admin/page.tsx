@@ -113,7 +113,7 @@ export default function AdminPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: catForm.name, description: catForm.description, sortOrder: catForm.sortOrder, id: catForm.id, timerPreset: catForm.timerPreset }),
     })
-    setCatForm({ name: "", description: "", sortOrder: 0, id: "" })
+    setCatForm({ name: "", description: "", sortOrder: 0, id: "", timerPreset: "standard" })
     setShowCatForm(false)
     loadCategories()
   }
