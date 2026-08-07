@@ -65,11 +65,11 @@ export function ArticlesSection() {
               <Link href={`/articles/${article.slug}`} className="group block h-full">
                 <Card className="overflow-hidden hover:shadow-xl transition-all duration-300 h-full flex flex-col">
                   {article.imageUrl ? (
-                    <div className="aspect-[16/9] bg-muted overflow-hidden">
+                    <div className="bg-muted overflow-hidden">
                       <img
                         src={article.imageUrl}
                         alt={article.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="w-full h-auto object-contain group-hover:scale-105 transition-transform duration-500"
                       />
                     </div>
                   ) : (

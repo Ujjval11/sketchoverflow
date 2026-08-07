@@ -36,11 +36,11 @@ export default function ArticlesPage() {
             <Link key={article.id} href={`/articles/${article.slug}`} className="group">
               <Card className="overflow-hidden hover:shadow-lg transition-shadow h-full">
                 {article.imageUrl && (
-                  <div className="aspect-[16/9] bg-muted overflow-hidden">
+                  <div className="bg-muted overflow-hidden">
                     <img
                       src={article.imageUrl}
                       alt={article.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-auto object-contain group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>
                 )}

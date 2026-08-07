@@ -60,8 +60,8 @@ export default function ArticlePage() {
       </div>
 
       {article.imageUrl && (
-        <div className="aspect-[16/9] bg-muted rounded-xl overflow-hidden">
-          <img src={article.imageUrl} alt={article.title} className="w-full h-full object-cover" />
+        <div className="bg-muted rounded-xl">
+          <img src={article.imageUrl} alt={article.title} className="w-full h-auto object-contain rounded-xl" />
         </div>
       )}
 
