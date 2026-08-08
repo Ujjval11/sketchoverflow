@@ -25,8 +25,8 @@ export async function signInWithEmail(formData: FormData) {
         await prisma.user.create({ data: { id: data.user.id, email, name, createdAt: now, updatedAt: now, lastLogin: now } })
         await prisma.profile.upsert({
           where: { userId: data.user.id },
-          update: {},
-          create: { userId: data.user.id },
+          update: { updatedAt: now },
+          create: { userId: data.user.id, updatedAt: now },
         })
       } else {
         await prisma.user.update({ where: { id: data.user.id }, data: { lastLogin: now } })
@@ -79,8 +79,8 @@ export async function signUp(formData: FormData) {
       })
       await prisma.profile.upsert({
         where: { userId: data.user.id },
-        update: { bio, goals, institution, educationLevel, city },
-        create: { userId: data.user.id, bio, goals, institution, educationLevel, city },
+        update: { bio, goals, institution, educationLevel, city, updatedAt: now },
+        create: { userId: data.user.id, bio, goals, institution, educationLevel, city, updatedAt: now },
       })
       await supabase.auth.signInWithPassword({ email, password })
     }
