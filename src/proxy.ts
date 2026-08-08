@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr"
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
-const protectedRoutes = ["/dashboard", "/progress", "/settings", "/admin"]
+const protectedRoutes = ["/dashboard", "/progress", "/settings", "/admin", "/profile"]
 const authRoutes = ["/login", "/register"]
 
 export async function proxy(request: NextRequest) {
@@ -34,13 +34,14 @@ export async function proxy(request: NextRequest) {
   if (isProtected && !user) {
     const loginUrl = new URL("/login", request.url)
     if (pathname !== "/login" && pathname !== "/register") {
-      loginUrl.searchParams.set("redirect", pathname + (redirectParam ? `?redirect=${redirectParam}` : ""))
+      const redirectTarget = pathname === "/dashboard" ? "/profile" : pathname
+      loginUrl.searchParams.set("redirect", redirectTarget + (redirectParam ? `?redirect=${redirectParam}` : ""))
     }
     return NextResponse.redirect(loginUrl)
   }
 
   if (isAuth && user) {
-    return NextResponse.redirect(new URL(redirectParam || "/dashboard", request.url))
+    return NextResponse.redirect(new URL(redirectParam || "/profile", request.url))
   }
 
   return supabaseResponse
