@@ -1,6 +1,5 @@
 "use client"
 
-import { useEffect } from "react"
 import { Hero } from "@/components/landing/hero"
 import { ArticlesSection } from "@/components/landing/articles-section"
 import { motion } from "framer-motion"
@@ -19,16 +18,6 @@ const faqs = [
 ]
 
 export default function HomePage() {
-  useEffect(() => {
-    const hash = window.location.hash
-    if (hash.includes("access_token=") && hash.includes("type=")) {
-      const type = new URLSearchParams(hash.substring(1)).get("type")
-      if (type === "signup" || type === "recovery" || type === "email_change") {
-        window.location.href = "/auth/confirm" + hash
-      }
-    }
-  }, [])
-
   return (
     <div>
       <Hero />
