@@ -14,11 +14,19 @@ function LoginForm() {
   const searchParams = useSearchParams()
   const redirect = searchParams.get("redirect") || ""
   const [error, setError] = useState("")
+  const [loading, setLoading] = useState(false)
 
   async function handleEmail(form: FormData) {
+    setError("")
+    setLoading(true)
     if (redirect) form.set("redirect", redirect)
     const res = await signInWithEmail(form)
-    if (res?.error) setError(res.error)
+    setLoading(false)
+    if (res?.error) {
+      setError(res.error)
+    } else if (res?.success) {
+      window.location.href = res.redirectTo || "/"
+    }
   }
 
   return (
@@ -33,13 +41,15 @@ function LoginForm() {
           <input type="hidden" name="redirect" value={redirect} />
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" name="email" type="email" placeholder="you@example.com" required />
+            <Input id="email" name="email" type="email" placeholder="you@example.com" required disabled={loading} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
-            <Input id="password" name="password" type="password" placeholder="••••••••" required />
+            <Input id="password" name="password" type="password" placeholder="••••••••" required disabled={loading} />
           </div>
-          <Button type="submit" className="w-full">Sign In</Button>
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? "Signing in..." : "Sign In"}
+          </Button>
         </form>
 
         <div className="relative">
@@ -49,7 +59,7 @@ function LoginForm() {
 
         <form action={signInWithGoogle}>
           <input type="hidden" name="redirect" value={redirect} />
-          <Button type="submit" variant="outline" className="w-full">Google</Button>
+          <Button type="submit" variant="outline" className="w-full" disabled={loading}>Google</Button>
         </form>
 
         <p className="text-center text-sm text-muted-foreground">

@@ -10,10 +10,37 @@ import { useState } from "react"
 
 export default function RegisterPage() {
   const [error, setError] = useState("")
+  const [loading, setLoading] = useState(false)
+  const [success, setSuccess] = useState(false)
 
   async function handleSubmit(form: FormData) {
+    setError("")
+    setLoading(true)
     const res = await signUp(form)
-    if (res?.error) setError(res.error)
+    setLoading(false)
+    if (res?.error) {
+      setError(res.error)
+    } else if (res?.success) {
+      setSuccess(true)
+      setTimeout(() => { window.location.href = "/" }, 2000)
+    }
+  }
+
+  if (success) {
+    return (
+      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-8">
+        <Card className="w-full max-w-lg">
+          <CardContent className="pt-8 text-center space-y-4">
+            <div className="text-5xl">🎉</div>
+            <h2 className="text-2xl font-bold">Account Created!</h2>
+            <p className="text-muted-foreground">Welcome aboard! Redirecting you to the home page...</p>
+            <p className="text-sm text-muted-foreground">
+              Already there? <Link href="/" className="text-primary hover:underline">Go to Home</Link>
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    )
   }
 
   return (
@@ -29,27 +56,27 @@ export default function RegisterPage() {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label htmlFor="name">Name</Label>
-                <Input id="name" name="name" placeholder="Your name" required />
+                <Input id="name" name="name" placeholder="Your name" required disabled={loading} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" name="email" type="email" placeholder="you@example.com" required />
+                <Input id="email" name="email" type="email" placeholder="you@example.com" required disabled={loading} />
               </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" name="password" type="password" placeholder="••••••••" required minLength={6} />
+              <Input id="password" name="password" type="password" placeholder="••••••••" required minLength={6} disabled={loading} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="bio">Bio</Label>
               <textarea id="bio" name="bio" rows={2} placeholder="Tell us about yourself"
-                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
+                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" disabled={loading} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label htmlFor="goals">Goals</Label>
                 <select id="goals" name="goals"
-                  className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm">
+                  className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm" disabled={loading}>
                   <option value="">Select goal</option>
                   <option value="practice">Daily Practice</option>
                   <option value="hobby">Hobby / Fun</option>
@@ -60,7 +87,7 @@ export default function RegisterPage() {
               <div className="space-y-2">
                 <Label htmlFor="educationLevel">Education Level</Label>
                 <select id="educationLevel" name="educationLevel"
-                  className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm">
+                  className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm" disabled={loading}>
                   <option value="">Select level</option>
                   <option value="school">School</option>
                   <option value="undergraduate">Undergraduate</option>
@@ -72,14 +99,16 @@ export default function RegisterPage() {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label htmlFor="institution">Institution</Label>
-                <Input id="institution" name="institution" placeholder="School / College" />
+                <Input id="institution" name="institution" placeholder="School / College" disabled={loading} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="city">City</Label>
-                <Input id="city" name="city" placeholder="Your city" />
+                <Input id="city" name="city" placeholder="Your city" disabled={loading} />
               </div>
             </div>
-            <Button type="submit" className="w-full">Create Account</Button>
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? "Creating Account..." : "Create Account"}
+            </Button>
           </form>
           <p className="text-center text-sm text-muted-foreground mt-4">
             Already have an account? <Link href="/login" className="text-primary hover:underline">Sign in</Link>

@@ -8,31 +8,35 @@ import { supabaseAdmin } from "@/lib/supabase/admin"
 import { prisma } from "@/lib/prisma/db"
 
 export async function signInWithEmail(formData: FormData) {
-  const supabase = await createClient()
-  const email = formData.get("email") as string
-  const password = formData.get("password") as string
-  const redirectTo = (formData.get("redirect") as string) || "/"
+  try {
+    const supabase = await createClient()
+    const email = formData.get("email") as string
+    const password = formData.get("password") as string
+    const redirectTo = (formData.get("redirect") as string) || "/"
 
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password })
-  if (error) return { error: error.message }
-  if (data.user) {
-    const existing = await prisma.user.findUnique({ where: { id: data.user.id }, select: { id: true, banned: true } })
-    if (existing?.banned) return { error: "Your account has been disabled. Contact support." }
-    const now = new Date().toISOString()
-    if (!existing) {
-      const name = data.user.user_metadata?.full_name || email.split("@")[0]
-      await prisma.user.create({ data: { id: data.user.id, email, name, createdAt: now, updatedAt: now, lastLogin: now } })
-      await prisma.profile.upsert({
-        where: { userId: data.user.id },
-        update: {},
-        create: { userId: data.user.id },
-      })
-    } else {
-      await prisma.user.update({ where: { id: data.user.id }, data: { lastLogin: now } })
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) return { error: error.message }
+    if (data.user) {
+      const existing = await prisma.user.findUnique({ where: { id: data.user.id }, select: { id: true, banned: true } })
+      if (existing?.banned) return { error: "Your account has been disabled. Contact support." }
+      const now = new Date().toISOString()
+      if (!existing) {
+        const name = data.user.user_metadata?.full_name || email.split("@")[0]
+        await prisma.user.create({ data: { id: data.user.id, email, name, createdAt: now, updatedAt: now, lastLogin: now } })
+        await prisma.profile.upsert({
+          where: { userId: data.user.id },
+          update: {},
+          create: { userId: data.user.id },
+        })
+      } else {
+        await prisma.user.update({ where: { id: data.user.id }, data: { lastLogin: now } })
+      }
     }
+    revalidatePath("/", "layout")
+    return { success: true, redirectTo }
+  } catch (e: any) {
+    return { error: e.message || "Failed to sign in." }
   }
-  revalidatePath("/", "layout")
-  redirect(redirectTo)
 }
 
 export async function signInWithGoogle(formData: FormData) {
@@ -48,36 +52,43 @@ export async function signInWithGoogle(formData: FormData) {
 }
 
 export async function signUp(formData: FormData) {
-  const supabase = await createClient()
-  const email = formData.get("email") as string
-  const password = formData.get("password") as string
-  const name = formData.get("name") as string
-  const bio = formData.get("bio") as string
-  const goals = formData.get("goals") as string
-  const institution = formData.get("institution") as string
-  const educationLevel = formData.get("educationLevel") as string
-  const city = formData.get("city") as string
+  try {
+    const supabase = await createClient()
+    const email = formData.get("email") as string
+    const password = formData.get("password") as string
+    const name = formData.get("name") as string
+    const bio = formData.get("bio") as string
+    const goals = formData.get("goals") as string
+    const institution = formData.get("institution") as string
+    const educationLevel = formData.get("educationLevel") as string
+    const city = formData.get("city") as string
 
-  const { data, error } = await supabaseAdmin.auth.admin.createUser({
-    email, password, email_confirm: true, user_metadata: { full_name: name },
-  })
-  if (error) return { error: error.message }
-  if (data.user) {
-    const now = new Date().toISOString()
-    await prisma.user.upsert({
-      where: { id: data.user.id },
-      update: { name, email },
-      create: { id: data.user.id, email, name, createdAt: now, updatedAt: now },
+    if (!email || !password || !name) return { error: "Name, email and password are required." }
+    if (password.length < 6) return { error: "Password must be at least 6 characters." }
+
+    const { data, error } = await supabaseAdmin.auth.admin.createUser({
+      email, password, email_confirm: true, user_metadata: { full_name: name },
     })
-    await prisma.profile.upsert({
-      where: { userId: data.user.id },
-      update: { bio, goals, institution, educationLevel, city },
-      create: { userId: data.user.id, bio, goals, institution, educationLevel, city },
-    })
-    await supabase.auth.signInWithPassword({ email, password })
+    if (error) return { error: error.message }
+    if (data.user) {
+      const now = new Date().toISOString()
+      await prisma.user.upsert({
+        where: { id: data.user.id },
+        update: { name, email },
+        create: { id: data.user.id, email, name, createdAt: now, updatedAt: now },
+      })
+      await prisma.profile.upsert({
+        where: { userId: data.user.id },
+        update: { bio, goals, institution, educationLevel, city },
+        create: { userId: data.user.id, bio, goals, institution, educationLevel, city },
+      })
+      await supabase.auth.signInWithPassword({ email, password })
+    }
+    revalidatePath("/", "layout")
+    return { success: true }
+  } catch (e: any) {
+    return { error: e.message || "Failed to create account." }
   }
-  revalidatePath("/", "layout")
-  redirect("/")
 }
 
 export async function signOut() {
