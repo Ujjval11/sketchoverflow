@@ -86,6 +86,7 @@ export async function signUp(formData: FormData) {
       const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
         type: "signup",
         email,
+        password,
         options: { redirectTo: "https://sketchoverflow.com/auth/confirm" },
       })
       if (!linkError && linkData?.properties?.action_link) {
