@@ -42,7 +42,7 @@ export async function signInWithEmail(formData: FormData) {
 export async function signInWithGoogle(formData: FormData) {
   const supabase = await createClient()
   const redirectTo = (formData.get("redirect") as string) || "/"
-  const host = (await headers()).get("host") || "sketchflow-amber.vercel.app"
+  const host = (await headers()).get("host") || "sketchoverflow.com"
   const callbackUrl = `https://${host}/api/auth/callback?next=${redirectTo}`
   const { data } = await supabase.auth.signInWithOAuth({
     provider: "google",
