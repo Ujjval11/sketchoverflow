@@ -82,6 +82,27 @@ export async function signUp(formData: FormData) {
         update: { bio, goals, institution, educationLevel, city, updatedAt: now },
         create: { userId: data.user.id, bio, goals, institution, educationLevel, city, updatedAt: now },
       })
+
+      const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
+        type: "signup",
+        email,
+        options: { redirectTo: "https://sketchoverflow.com/auth/confirm" },
+      })
+      if (!linkError && linkData?.properties?.action_link) {
+        const { sendEmail } = await import("@/lib/email/resend")
+        await sendEmail(
+          email,
+          "Verify your SketchOverFlow account",
+          `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;">
+            <h2 style="margin:0 0 12px;">Welcome to SketchOverFlow, ${name}!</h2>
+            <p style="color:#444;">Click the button below to verify your email and activate your account.</p>
+            <p style="margin:24px 0;">
+              <a href="${linkData.properties.action_link}" style="background:#111;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;">Verify Email</a>
+            </p>
+            <p style="color:#888;font-size:12px;">If the button doesn't work, copy this link:<br/>${linkData.properties.action_link}</p>
+          </div>`
+        )
+      }
     }
     return { success: true, email }
   } catch (e: any) {
