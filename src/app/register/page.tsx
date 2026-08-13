@@ -12,6 +12,7 @@ export default function RegisterPage() {
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
+  const [successEmail, setSuccessEmail] = useState("")
 
   async function handleSubmit(form: FormData) {
     setError("")
@@ -21,8 +22,8 @@ export default function RegisterPage() {
     if (res?.error) {
       setError(res.error)
     } else if (res?.success) {
+      setSuccessEmail(res.email || "")
       setSuccess(true)
-      setTimeout(() => { window.location.href = "/" }, 1500)
     }
   }
 
@@ -31,9 +32,21 @@ export default function RegisterPage() {
       <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-8">
         <Card className="w-full max-w-md">
           <CardContent className="pt-8 text-center space-y-4">
-            <div className="text-5xl">🎉</div>
-            <h2 className="text-2xl font-bold">Account Created!</h2>
-            <p className="text-muted-foreground">Welcome aboard! Redirecting...</p>
+            <div className="text-5xl">📧</div>
+            <h2 className="text-2xl font-bold">Check Your Email</h2>
+            <p className="text-muted-foreground">
+              We sent a verification link to <strong>{successEmail}</strong>
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Click the link in the email to activate your account, then sign in.
+            </p>
+            <div className="pt-4 space-y-2">
+              <p className="text-xs text-muted-foreground">
+                Didn&apos;t get the email? Check your spam folder or{" "}
+                <Link href="/register" className="text-primary hover:underline">try again</Link>
+              </p>
+              <Link href="/login" className="text-sm text-primary hover:underline block pt-2">Sign in</Link>
+            </div>
           </CardContent>
         </Card>
       </div>

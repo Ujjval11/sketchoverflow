@@ -67,7 +67,7 @@ export async function signUp(formData: FormData) {
     if (password.length < 6) return { error: "Password must be at least 6 characters." }
 
     const { data, error } = await supabaseAdmin.auth.admin.createUser({
-      email, password, email_confirm: true, user_metadata: { full_name: name },
+      email, password, email_confirm: false, user_metadata: { full_name: name },
     })
     if (error) return { error: error.message }
     if (data.user) {
@@ -82,10 +82,8 @@ export async function signUp(formData: FormData) {
         update: { bio, goals, institution, educationLevel, city, updatedAt: now },
         create: { userId: data.user.id, bio, goals, institution, educationLevel, city, updatedAt: now },
       })
-      await supabase.auth.signInWithPassword({ email, password })
     }
-    revalidatePath("/", "layout")
-    return { success: true }
+    return { success: true, email }
   } catch (e: any) {
     return { error: e.message || "Failed to create account." }
   }
