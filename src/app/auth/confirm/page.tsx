@@ -1,6 +1,7 @@
 "use client"
 
 import { createClient } from "@/lib/supabase/client"
+import { provisionUser } from "@/lib/supabase/actions"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 
@@ -31,6 +32,7 @@ export default function ConfirmPage() {
           setErrorMsg(error.message)
           return
         }
+        await provisionUser()
         setStatus("success")
         setTimeout(() => { window.location.href = "/" }, 2000)
       } catch (e: any) {

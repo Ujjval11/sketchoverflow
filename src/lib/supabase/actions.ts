@@ -17,6 +17,10 @@ export async function signInWithEmail(formData: FormData) {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) return { error: error.message }
     if (data.user) {
+      if (!data.user.email_confirmed_at) {
+        await supabase.auth.signOut()
+        return { error: "Please verify your email first. Check your inbox for the verification link." }
+      }
       const existing = await prisma.user.findUnique({ where: { id: data.user.id }, select: { id: true, banned: true } })
       if (existing?.banned) return { error: "Your account has been disabled. Contact support." }
       const now = new Date().toISOString()
@@ -71,18 +75,6 @@ export async function signUp(formData: FormData) {
     })
     if (error) return { error: error.message }
     if (data.user) {
-      const now = new Date().toISOString()
-      await prisma.user.upsert({
-        where: { id: data.user.id },
-        update: { name, email },
-        create: { id: data.user.id, email, name, createdAt: now, updatedAt: now },
-      })
-      await prisma.profile.upsert({
-        where: { userId: data.user.id },
-        update: { bio, goals, institution, educationLevel, city, updatedAt: now },
-        create: { userId: data.user.id, bio, goals, institution, educationLevel, city, updatedAt: now },
-      })
-
       const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
         type: "signup",
         email,
@@ -108,6 +100,29 @@ export async function signUp(formData: FormData) {
     return { success: true, email }
   } catch (e: any) {
     return { error: e.message || "Failed to create account." }
+  }
+}
+
+export async function provisionUser() {
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: "Not authenticated" }
+    const now = new Date().toISOString()
+    const existing = await prisma.user.findUnique({ where: { id: user.id }, select: { id: true, banned: true } })
+    if (existing?.banned) return { error: "banned" }
+    if (!existing) {
+      const name = user.user_metadata?.full_name || user.email?.split("@")[0] || "User"
+      await prisma.user.create({ data: { id: user.id, email: user.email || "", name, createdAt: now, updatedAt: now, lastLogin: now } })
+      await prisma.profile.upsert({
+        where: { userId: user.id },
+        update: { updatedAt: now },
+        create: { userId: user.id, updatedAt: now },
+      })
+    }
+    return { success: true }
+  } catch (e: any) {
+    return { error: e.message || "Failed" }
   }
 }
 
