@@ -34,7 +34,7 @@ export default function ArticlesPage() {
         <div className="grid sm:grid-cols-2 gap-6">
           {articles.map((article) => (
             <Link key={article.id} href={`/articles/${article.slug}`} className="group">
-              <Card className="overflow-hidden hover:shadow-lg transition-shadow h-full">
+              <Card className="overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300 h-full">
                 {article.imageUrl && (
                   <div className="bg-muted overflow-hidden">
                     <img

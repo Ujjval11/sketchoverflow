@@ -169,9 +169,9 @@ function PracticeContent() {
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {categories.map((cat: any) => (
             <button key={cat.id} onClick={() => selectCategory(cat)}
-              className="rounded-xl border border-border bg-card p-6 text-center hover:border-primary/50 hover:shadow-md transition-all"
+              className="group rounded-xl border border-border bg-card p-6 text-center hover:border-primary/50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
             >
-              <div className="text-3xl mb-2">{cat.icon || "🎨"}</div>
+              <div className="text-3xl mb-2 group-hover:scale-125 group-hover:-rotate-6 transition-transform duration-300">{cat.icon || "🎨"}</div>
               <h3 className="font-medium text-sm">{cat.name}</h3>
               {cat.imageCount > 0 && <p className="text-xs text-muted-foreground mt-1">{cat.imageCount} images</p>}
             </button>
@@ -192,7 +192,7 @@ function PracticeContent() {
         <div className="grid grid-cols-3 gap-4">
           {DIFFICULTY_OPTIONS.map((d) => (
             <button key={d.value} onClick={() => selectDifficulty(d.value)}
-              className={`rounded-xl border p-8 text-center hover:border-primary/50 hover:shadow-md transition-all ${
+              className={`rounded-xl border p-8 text-center hover:border-primary/50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 ${
                 selectedDifficulty === d.value ? "border-primary bg-primary/5" : "border-border bg-card"
               }`}
             >
@@ -220,7 +220,7 @@ function PracticeContent() {
             return TIMER_OPTIONS.filter(t => preset.includes(t.value))
           })().map(t => (
             <button key={t.value} onClick={() => startPractice(t.value)}
-              className="rounded-xl border border-border bg-card p-6 hover:border-primary/50 hover:shadow-md transition-all"
+              className="rounded-xl border border-border bg-card p-6 hover:border-primary/50 hover:shadow-lg hover:-translate-y-1 hover:bg-primary/5 transition-all duration-300"
             >
               <div className="text-lg font-bold">{t.label}</div>
             </button>

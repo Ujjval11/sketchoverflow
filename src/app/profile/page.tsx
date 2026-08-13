@@ -131,22 +131,22 @@ export default function ProfilePage() {
           )}
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <Card><CardContent className="p-4 text-center">
+            <Card className="hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"><CardContent className="p-4 text-center">
               <span className="text-xl">🎯</span>
               <p className="text-xl font-bold mt-1">{s.totalSessions ?? 0}</p>
               <p className="text-xs text-muted-foreground">Sessions</p>
             </CardContent></Card>
-            <Card><CardContent className="p-4 text-center">
+            <Card className="hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"><CardContent className="p-4 text-center">
               <span className="text-xl">🖼️</span>
               <p className="text-xl font-bold mt-1">{s.imagesPracticed ?? 0}</p>
               <p className="text-xs text-muted-foreground">Accessed</p>
             </CardContent></Card>
-            <Card><CardContent className="p-4 text-center">
+            <Card className="hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"><CardContent className="p-4 text-center">
               <span className="text-xl">⏱️</span>
               <p className="text-xl font-bold mt-1">{fmtDuration(s.totalTimeSpent)}</p>
               <p className="text-xs text-muted-foreground">Time</p>
             </CardContent></Card>
-            <Card><CardContent className="p-4 text-center">
+            <Card className="hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"><CardContent className="p-4 text-center">
               <span className="text-xl">📂</span>
               <p className="text-xl font-bold mt-1">{s.categoriesAccessed ?? 0}</p>
               <p className="text-xs text-muted-foreground">Categories</p>

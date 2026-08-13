@@ -63,7 +63,7 @@ export function ArticlesSection() {
           {articles.map((article: any, i: number) => (
             <motion.div key={article.id} variants={item}>
               <Link href={`/articles/${article.slug}`} className="group block h-full">
-                <Card className="overflow-hidden hover:shadow-xl transition-all duration-300 h-full flex flex-col">
+                <Card className="overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 h-full flex flex-col">
                   {article.imageUrl ? (
                     <div className="bg-muted overflow-hidden">
                       <img

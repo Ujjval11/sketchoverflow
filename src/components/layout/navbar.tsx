@@ -29,13 +29,13 @@ export function Navbar() {
         </Link>
 
         <nav className="hidden md:flex items-center gap-6">
-          <Link href="/practice" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <Link href="/practice" className="text-sm text-muted-foreground hover:text-foreground transition-colors relative after:absolute after:-bottom-1 after:left-0 after:h-[2px] after:w-full after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:after:scale-x-100">
             Practice
           </Link>
-          <Link href="/challenges" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <Link href="/challenges" className="text-sm text-muted-foreground hover:text-foreground transition-colors relative after:absolute after:-bottom-1 after:left-0 after:h-[2px] after:w-full after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:after:scale-x-100">
             Challenges
           </Link>
-          <Link href="/articles" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <Link href="/articles" className="text-sm text-muted-foreground hover:text-foreground transition-colors relative after:absolute after:-bottom-1 after:left-0 after:h-[2px] after:w-full after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:after:scale-x-100">
             Articles
           </Link>
           <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")}

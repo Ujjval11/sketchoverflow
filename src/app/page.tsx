@@ -43,7 +43,7 @@ export default function HomePage() {
           <div className="grid md:grid-cols-3 gap-8">
             {testimonials.map((t, i) => (
               <motion.div key={i} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-                className="rounded-xl border border-border bg-card p-6"
+                className="rounded-xl border border-border bg-card p-6 hover:border-primary/40 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
               >
                 <p className="text-muted-foreground italic">"{t.quote}"</p>
                 <div className="mt-4 pt-4 border-t border-border">
@@ -63,7 +63,7 @@ export default function HomePage() {
           </motion.div>
           <div className="space-y-4">
             {faqs.map((faq, i) => (
-              <details key={i} className="rounded-xl border border-border bg-card p-4 group">
+              <details key={i} className="rounded-xl border border-border bg-card p-4 group hover:border-primary/40 hover:shadow-md transition-all duration-300">
                 <summary className="font-medium cursor-pointer list-none flex items-center justify-between">
                   {faq.q}
                   <svg className="h-4 w-4 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -59,7 +59,7 @@ export default function ChallengesPage() {
               const isJoining = participating === c.id
               const participants = c.participants || []
               return (
-                <Card key={c.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+                <Card key={c.id} className="overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
                   <div className="flex flex-col sm:flex-row">
                     {c.imageUrl && (
                       <div className="sm:w-48 h-48 sm:h-auto bg-muted flex-shrink-0">
