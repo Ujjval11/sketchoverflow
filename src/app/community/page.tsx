@@ -1,6 +1,7 @@
 "use client"
 
 import { Card, CardContent } from "@/components/ui/card"
+import { LandingEffects } from "@/components/landing/landing-effects"
 import { useEffect, useState } from "react"
 
 export default function CommunityPage() {
@@ -12,6 +13,7 @@ export default function CommunityPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 space-y-8">
+      <LandingEffects />
       <div>
         <h1 className="text-3xl font-bold">Community</h1>
         <p className="text-muted-foreground mt-1">Share your work and get inspired</p>

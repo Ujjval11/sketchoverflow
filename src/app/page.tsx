@@ -31,16 +31,16 @@ const categoryNames = [
   ]
 
   const categoryGridItems = [
-    { name: "Object Drawing", slug: "object-drawing", icon: "📦", href: "/practice?category=object-drawing" },
-    { name: "Human Figure", slug: "human-figure", icon: "🧍", href: "/practice?category=human-figure" },
-    { name: "Cartoon", slug: "cartoon-character", icon: "🦸", href: "/practice?category=cartoon-character" },
-    { name: "Perspective", slug: "perspective", icon: "📐", href: "/practice?category=perspective" },
-    { name: "Hands", slug: "hands", icon: "🤚", href: "/practice?category=hands" },
-    { name: "Animals", slug: "animals", icon: "🐾", href: "/practice?category=animals" },
-    { name: "Vehicles", slug: "vehicles", icon: "🚗", href: "/practice?category=vehicles" },
-    { name: "Nature", slug: "nature", icon: "🌿", href: "/practice?category=nature" },
-    { name: "Birds", slug: "birds", icon: "🐦", href: "/practice?category=birds" },
-    { name: "Gesture", slug: "gesture-drawing", icon: "✍️", href: "/practice?category=gesture-drawing" },
+    { name: "Object Drawing", slug: "object-drawing", icon: "📦", available: true, href: "/category/object-drawing" },
+    { name: "Human Figure", slug: "human-figure", icon: "🧍", available: true, href: "/category/human-figure" },
+    { name: "Cartoon", slug: "cartoon-character", icon: "🦸", available: true, href: "/category/cartoon-character" },
+    { name: "Perspective", slug: "perspective", icon: "📐", available: false },
+    { name: "Hands", slug: "hands", icon: "🤚", available: false },
+    { name: "Animals", slug: "animals", icon: "🐾", available: false },
+    { name: "Vehicles", slug: "vehicles", icon: "🚗", available: false },
+    { name: "Nature", slug: "nature", icon: "🌿", available: false },
+    { name: "Birds", slug: "birds", icon: "🐦", available: false },
+    { name: "Gesture", slug: "gesture-drawing", icon: "✍️", available: false },
   ]
 
 export default function HomePage() {
@@ -108,7 +108,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="border-t border-border py-20 bg-gradient-to-b from-muted/30 to-background">
+      <section id="categories" className="border-t border-border py-20 bg-gradient-to-b from-muted/30 to-background scroll-mt-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
