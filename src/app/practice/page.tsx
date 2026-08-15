@@ -42,11 +42,18 @@ function PracticeContent() {
   }, [])
 
   useEffect(() => {
-    const cat = searchParams.get("category")
-    if (cat && !loading && !userRef.current) {
-      router.push(`/login?redirect=/practice?category=${cat}`)
+    const catSlug = searchParams.get("category")
+    if (!catSlug || loading || categories.length === 0) return
+    if (!userRef.current) {
+      router.push(`/login?redirect=/practice?category=${catSlug}`)
+      return
     }
-  }, [searchParams, loading, router])
+    const match = categories.find((c: any) => c.slug === catSlug)
+    if (match && (!selectedCat || selectedCat.slug !== match.slug)) {
+      setSelectedCat(match)
+      setStep("difficulty")
+    }
+  }, [searchParams, loading, router, categories, selectedCat])
 
   function selectCategory(cat: any) {
     if (!userRef.current) {
@@ -89,6 +96,9 @@ function PracticeContent() {
     setSelectedCat(null)
     setSelectedDifficulty("BEGINNER")
     completedRef.current = false
+    if (searchParams.get("category")) {
+      router.replace("/practice")
+    }
   }
 
   async function startPractice(duration: number) {

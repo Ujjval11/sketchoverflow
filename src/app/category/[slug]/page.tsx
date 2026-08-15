@@ -21,7 +21,7 @@ export default function CategoryPage() {
     setLoading(true)
     Promise.all([
       fetch(`/api/categories`).then((r) => r.json()).catch(() => ({ categories: [] })),
-      fetch(`/api/references?category=${slug}&limit=20`).then((r) => r.json()).catch(() => ({ images: [] })),
+      fetch(`/api/references?category=${slug}&limit=4`).then((r) => r.json()).catch(() => ({ images: [] })),
     ]).then(([catData, refData]) => {
       if (cancelled) return
       const found = (catData.categories || []).find((c: any) => c.slug === slug)
@@ -91,7 +91,7 @@ export default function CategoryPage() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <h2 className="text-2xl font-bold mb-6">Preview Gallery</h2>
             {images.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                 {images.map((url, i) => (
                   <motion.div
                     key={url + i}
