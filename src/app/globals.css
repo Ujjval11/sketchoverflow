@@ -48,11 +48,6 @@
   --success: #4ade80;
 }
 
-html.has-custom-cursor,
-html.has-custom-cursor * {
-  cursor: none !important;
-}
-
 html.lenis,
 html.lenis body {
   height: auto;
