@@ -89,7 +89,17 @@ export default function CategoryPage() {
       {!loading && category && (
         <section className="py-12">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <h2 className="text-2xl font-bold mb-6">Preview Gallery</h2>
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-2xl font-bold">Reference Preview</h2>
+                <p className="text-sm text-muted-foreground mt-1">A glimpse of what you'll draw</p>
+              </div>
+              <Link href={`/practice?category=${slug}`}>
+                <Button variant="outline" size="sm">
+                  Start Drawing →
+                </Button>
+              </Link>
+            </div>
             {images.length > 0 ? (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                 {images.map((url, i) => (
@@ -99,9 +109,10 @@ export default function CategoryPage() {
                     whileInView={{ opacity: 1, scale: 1 }}
                     viewport={{ once: true, margin: "-50px" }}
                     transition={{ duration: 0.4, delay: i * 0.04 }}
-                    className="aspect-[3/4] rounded-lg overflow-hidden bg-muted border border-border hover:border-primary/40 hover:shadow-lg transition-all duration-300"
+                    className="aspect-[3/4] rounded-lg overflow-hidden bg-muted border border-border hover:border-primary/40 hover:shadow-lg transition-all duration-300 relative group"
                   >
                     <img src={url} alt="" className="w-full h-full object-cover" />
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300 pointer-events-none" />
                   </motion.div>
                 ))}
               </div>
