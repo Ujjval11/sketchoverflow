@@ -5,6 +5,7 @@ import { Hero } from "@/components/landing/hero"
 import { ArticlesSection } from "@/components/landing/articles-section"
 import { Marquee } from "@/components/landing/marquee"
 import { Counter } from "@/components/landing/counter"
+import { LandingEffects } from "@/components/landing/landing-effects"
 import { motion } from "framer-motion"
 
 const testimonials = [
@@ -40,6 +41,7 @@ export default function HomePage() {
 
   return (
     <div>
+      <LandingEffects />
       <Hero />
 
       <section className="border-y border-border bg-background py-8 overflow-hidden">

@@ -3,6 +3,7 @@
 import { useAuth } from "@/components/auth/auth-provider"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { LandingEffects } from "@/components/landing/landing-effects"
 import { DIFFICULTY_OPTIONS } from "@/lib/utils/constants"
 import { useEffect, useState } from "react"
 
@@ -43,6 +44,7 @@ export default function ChallengesPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 space-y-10">
+      <LandingEffects />
       <div className="text-center space-y-4">
         <h1 className="text-4xl font-bold">🏆 Challenges</h1>
         <p className="text-muted-foreground max-w-2xl mx-auto">
