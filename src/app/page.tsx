@@ -6,6 +6,8 @@ import { ArticlesSection } from "@/components/landing/articles-section"
 import { Marquee } from "@/components/landing/marquee"
 import { Counter } from "@/components/landing/counter"
 import { LandingEffects } from "@/components/landing/landing-effects"
+import { LiveCounter } from "@/components/landing/live-counter"
+import { ProximityGrid } from "@/components/landing/proximity-grid"
 import { motion } from "framer-motion"
 
 const testimonials = [
@@ -22,11 +24,24 @@ const faqs = [
 ]
 
 const categoryNames = [
-  "Object Drawing", "Human Figure", "Cartoon Character", "Perspective",
-  "Hands", "Feet", "Animals", "Birds",
-  "Architecture", "Still Life", "Vehicles", "Nature",
-  "Character Poses", "Gesture Drawing", "Fashion Illustration",
-]
+    "Object Drawing", "Human Figure", "Cartoon Character", "Perspective",
+    "Hands", "Feet", "Animals", "Birds",
+    "Architecture", "Still Life", "Vehicles", "Nature",
+    "Character Poses", "Gesture Drawing", "Fashion Illustration",
+  ]
+
+  const categoryGridItems = [
+    { name: "Object Drawing", slug: "object-drawing", icon: "📦", href: "/practice?category=object-drawing" },
+    { name: "Human Figure", slug: "human-figure", icon: "🧍", href: "/practice?category=human-figure" },
+    { name: "Cartoon", slug: "cartoon-character", icon: "🦸", href: "/practice?category=cartoon-character" },
+    { name: "Perspective", slug: "perspective", icon: "📐", href: "/practice?category=perspective" },
+    { name: "Hands", slug: "hands", icon: "🤚", href: "/practice?category=hands" },
+    { name: "Animals", slug: "animals", icon: "🐾", href: "/practice?category=animals" },
+    { name: "Vehicles", slug: "vehicles", icon: "🚗", href: "/practice?category=vehicles" },
+    { name: "Nature", slug: "nature", icon: "🌿", href: "/practice?category=nature" },
+    { name: "Birds", slug: "birds", icon: "🐦", href: "/practice?category=birds" },
+    { name: "Gesture", slug: "gesture-drawing", icon: "✍️", href: "/practice?category=gesture-drawing" },
+  ]
 
 export default function HomePage() {
   useEffect(() => {
@@ -43,6 +58,12 @@ export default function HomePage() {
     <div>
       <LandingEffects />
       <Hero />
+
+      <div className="border-y border-border bg-background py-6 overflow-hidden">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-center">
+          <LiveCounter base={247} range={18} interval={2200} />
+        </div>
+      </div>
 
       <section className="border-y border-border bg-background py-8 overflow-hidden">
         <Marquee items={categoryNames} />
@@ -84,6 +105,26 @@ export default function HomePage() {
               </motion.div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="border-t border-border py-20 bg-gradient-to-b from-muted/30 to-background">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.6 }}
+            className="text-center mb-12"
+          >
+            <h2 className="text-3xl sm:text-4xl font-bold">
+              Pick a category. <span className="text-primary">Move your cursor.</span>
+            </h2>
+            <p className="text-muted-foreground mt-2">
+              Cards scale toward you — GSAP.com style proximity interaction.
+            </p>
+          </motion.div>
+          <ProximityGrid items={categoryGridItems} />
         </div>
       </section>
 
