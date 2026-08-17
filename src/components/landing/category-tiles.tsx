@@ -151,11 +151,11 @@ function TileCard({
   onClick: () => void
 }) {
   const cardRef = useRef<HTMLDivElement>(null)
-  const imageRef = useRef<HTMLDivElement>(null)
   const [transform, setTransform] = useState("perspective(1200px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)")
   const [imageTransform, setImageTransform] = useState("scale(1) translate(0px, 0px)")
   const [isHovered, setIsHovered] = useState(false)
   const [shine, setShine] = useState({ x: 50, y: 50, opacity: 0 })
+  const [imgLoaded, setImgLoaded] = useState(false)
 
   function onMouseMove(e: React.MouseEvent<HTMLDivElement>) {
     const card = cardRef.current
@@ -172,10 +172,10 @@ function TileCard({
     const rotateY = ((x - cx) / cx) * 10
     setTransform(`perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.04, 1.04, 1.04)`)
 
-    // Parallax background image opposite to cursor
-    const imgX = (pctX - 0.5) * -20
-    const imgY = (pctY - 0.5) * -20
-    setImageTransform(`scale(1.12) translate(${imgX}px, ${imgY}px)`)
+    // Subtle parallax on the contained image
+    const imgX = (pctX - 0.5) * -12
+    const imgY = (pctY - 0.5) * -12
+    setImageTransform(`translate(${imgX}px, ${imgY}px)`)
 
     // Shine follows cursor
     setShine({ x: pctX * 100, y: pctY * 100, opacity: 1 })
@@ -183,7 +183,7 @@ function TileCard({
 
   function reset() {
     setTransform("perspective(1200px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)")
-    setImageTransform("scale(1) translate(0px, 0px)")
+    setImageTransform("translate(0px, 0px)")
     setShine({ x: 50, y: 50, opacity: 0 })
     setIsHovered(false)
   }
@@ -207,26 +207,40 @@ function TileCard({
           : "border-border hover:border-primary/50 hover:shadow-2xl"
       }`}
     >
-      {/* Background image layer */}
-      <div
-        ref={imageRef}
-        className="absolute inset-0 bg-cover bg-center transition-transform duration-200 ease-out"
-        style={{
-          backgroundImage: hasImage ? `url(${cat.coverImage})` : undefined,
-          backgroundColor: hasImage ? undefined : "hsl(var(--muted))",
-          transform: imageTransform,
-        }}
-      >
-        {!hasImage && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-xs uppercase tracking-widest text-muted-foreground">No preview</span>
-          </div>
+      {/* Background: blurred fill so no empty gaps */}
+      {hasImage && (
+        <img
+          src={cat.coverImage!}
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover blur-md scale-110 opacity-60"
+        />
+      )}
+
+      {/* Fallback muted background */}
+      {!hasImage && <div className="absolute inset-0 bg-muted" />}
+
+      {/* Foreground: contained image so full drawing is visible */}
+      <div className="absolute inset-0 flex items-center justify-center p-6 pb-28">
+        {hasImage ? (
+          <motion.img
+            src={cat.coverImage!}
+            alt={cat.name}
+            onLoad={() => setImgLoaded(true)}
+            className={`max-w-full max-h-full object-contain rounded-lg shadow-2xl border border-white/10 transition-opacity duration-500 ${
+              imgLoaded ? "opacity-100" : "opacity-0"
+            }`}
+            style={{ transform: imageTransform }}
+            animate={{ scale: isHovered ? 1.04 : 1 }}
+            transition={{ duration: 0.3 }}
+          />
+        ) : (
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">No preview</span>
         )}
       </div>
 
       {/* Gradient overlays for readability */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent pointer-events-none" />
-      <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/10 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-br from-black/30 via-transparent to-transparent pointer-events-none" />
 
       {/* Shine effect */}
       <div

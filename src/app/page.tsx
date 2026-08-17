@@ -69,7 +69,7 @@ export default function HomePage() {
               Pick a category. <span className="text-primary">Scroll & tilt.</span>
             </h2>
             <p className="text-muted-foreground mt-2">
-              GSAP-style horizontal tiles. New categories auto-appear from admin.
+              Every sketch starts with the right subject. Find yours.
             </p>
           </motion.div>
           <CategoryTiles apiUrl="/api/categories" />
