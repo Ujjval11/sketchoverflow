@@ -34,6 +34,7 @@ export async function GET() {
         prisma.referenceImage.findFirst({
           where: { categoryId: c.id, isPublished: true },
           orderBy: { id: "asc" },
+          select: { url: true },
         }),
       ])
       return {
@@ -43,7 +44,7 @@ export async function GET() {
         icon: CATEGORY_ICONS[c.slug] || "🎨",
         description: c.description,
         imageCount: count,
-        coverImage: (sample as any)?.url || null,
+        coverImage: sample?.url || null,
         sortOrder: c.sortOrder,
         timerPreset: c.timerPreset || "standard",
       }

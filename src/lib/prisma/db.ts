@@ -81,12 +81,13 @@ function createModel(name: string) {
       return data || null
     }),
 
-    findFirst: async (opts: { where?: any; orderBy?: any }): Promise<any> => retry(async () => {
-      let query = model(name).select("*")
+    findFirst: async (opts: { where?: any; orderBy?: any; select?: any }): Promise<any> => retry(async () => {
+      let query = model(name).select(prismaSelectToStr(opts.select))
       if (opts.where) query = buildWhere(query, opts.where)
       if (opts.orderBy)
         for (const [k, dir] of Object.entries(opts.orderBy))
           query = query.order(k as string, { ascending: dir === "asc" })
+      query = query.limit(1)
       const { data, error } = await query.maybeSingle()
       handleError(error)
       return data || null
