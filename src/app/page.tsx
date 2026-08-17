@@ -69,6 +69,26 @@ export default function HomePage() {
         <Marquee items={categoryNames} />
       </section>
 
+      <section id="categories" className="border-t border-border py-20 bg-gradient-to-b from-muted/30 to-background scroll-mt-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.6 }}
+            className="text-center mb-12"
+          >
+            <h2 className="text-3xl sm:text-4xl font-bold">
+              Pick a category. <span className="text-primary">Move your cursor.</span>
+            </h2>
+            <p className="text-muted-foreground mt-2">
+              Cards scale toward you — GSAP.com style proximity interaction.
+            </p>
+          </motion.div>
+          <ProximityGrid items={categoryGridItems} />
+        </div>
+      </section>
+
       <section className="border-t border-border py-20 bg-gradient-to-b from-background to-muted/30">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <motion.div
@@ -105,26 +125,6 @@ export default function HomePage() {
               </motion.div>
             ))}
           </div>
-        </div>
-      </section>
-
-      <section id="categories" className="border-t border-border py-20 bg-gradient-to-b from-muted/30 to-background scroll-mt-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-12"
-          >
-            <h2 className="text-3xl sm:text-4xl font-bold">
-              Pick a category. <span className="text-primary">Move your cursor.</span>
-            </h2>
-            <p className="text-muted-foreground mt-2">
-              Cards scale toward you — GSAP.com style proximity interaction.
-            </p>
-          </motion.div>
-          <ProximityGrid items={categoryGridItems} />
         </div>
       </section>
 
