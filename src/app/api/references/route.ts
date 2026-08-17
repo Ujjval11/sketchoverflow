@@ -34,11 +34,15 @@ export async function GET(request: Request) {
       }
     }
 
-    const [allImages, total] = await Promise.all([
-      prisma.referenceImage.findMany({ where: filters, take: limit }),
+    const fetchLimit = limitParam ? Math.min(Math.max(limit * 4, 50), 1000) : 1000
+    const [rawImages, total] = await Promise.all([
+      prisma.referenceImage.findMany({ where: filters, take: fetchLimit }),
       prisma.referenceImage.count({ where: filters }),
     ])
-    const images = allImages.sort(() => Math.random() - 0.5)
+
+    // Deduplicate by URL so the same image is never shown twice in a preview/session
+    const uniqueImages = Array.from(new Map(rawImages.map((img) => [img.url, img])).values())
+    const images = uniqueImages.sort(() => Math.random() - 0.5).slice(0, limit)
     return NextResponse.json({ images, total })
   } catch (e: any) {
     return NextResponse.json({ error: e.message || "Failed to fetch references" }, { status: 500 })
