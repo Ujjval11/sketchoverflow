@@ -12,6 +12,7 @@ export interface CategoryTile {
   icon?: string
   description?: string | null
   imageCount?: number
+  coverImage?: string | null
   available?: boolean
 }
 
@@ -64,11 +65,11 @@ export function CategoryTiles({ items, apiUrl, onSelect, className = "" }: Categ
 
   if (loading) {
     return (
-      <div className={`flex gap-4 overflow-hidden ${className}`}>
+      <div className={`flex gap-5 overflow-hidden ${className}`}>
         {Array.from({ length: 5 }).map((_, i) => (
           <div
             key={i}
-            className="min-w-[260px] h-[320px] rounded-2xl bg-muted border border-border animate-pulse"
+            className="min-w-[300px] h-[420px] rounded-2xl bg-muted border border-border animate-pulse"
           />
         ))}
       </div>
@@ -79,7 +80,7 @@ export function CategoryTiles({ items, apiUrl, onSelect, className = "" }: Categ
     <div className={`relative group ${className}`}>
       <button
         onClick={() => scroll("left")}
-        className="absolute left-0 top-1/2 -translate-y-1/2 z-10 -ml-3 lg:-ml-5 h-12 w-12 rounded-full bg-card border border-border shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 hover:border-primary/60 hover:bg-primary/5"
+        className="absolute left-0 top-1/2 -translate-y-1/2 z-20 -ml-3 lg:-ml-5 h-12 w-12 rounded-full bg-card/90 backdrop-blur border border-border shadow-xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:scale-110 hover:border-primary/60 hover:bg-primary/10"
         aria-label="Scroll left"
       >
         <ChevronLeft className="h-5 w-5" />
@@ -87,7 +88,7 @@ export function CategoryTiles({ items, apiUrl, onSelect, className = "" }: Categ
 
       <div
         ref={scrollRef}
-        className="flex gap-5 overflow-x-auto pb-6 pt-2 px-1 snap-x snap-mandatory scrollbar-hide"
+        className="flex gap-5 overflow-x-auto pb-8 pt-2 px-1 snap-x snap-mandatory scrollbar-hide"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         {categories.map((cat, i) => (
@@ -97,7 +98,7 @@ export function CategoryTiles({ items, apiUrl, onSelect, className = "" }: Categ
 
       <button
         onClick={() => scroll("right")}
-        className="absolute right-0 top-1/2 -translate-y-1/2 z-10 -mr-3 lg:-mr-5 h-12 w-12 rounded-full bg-card border border-border shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 hover:border-primary/60 hover:bg-primary/5"
+        className="absolute right-0 top-1/2 -translate-y-1/2 z-20 -mr-3 lg:-mr-5 h-12 w-12 rounded-full bg-card/90 backdrop-blur border border-border shadow-xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:scale-110 hover:border-primary/60 hover:bg-primary/10"
         aria-label="Scroll right"
       >
         <ChevronRight className="h-5 w-5" />
@@ -150,8 +151,11 @@ function TileCard({
   onClick: () => void
 }) {
   const cardRef = useRef<HTMLDivElement>(null)
-  const [transform, setTransform] = useState("perspective(1000px) rotateX(0deg) rotateY(0deg)")
+  const imageRef = useRef<HTMLDivElement>(null)
+  const [transform, setTransform] = useState("perspective(1200px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)")
+  const [imageTransform, setImageTransform] = useState("scale(1) translate(0px, 0px)")
   const [isHovered, setIsHovered] = useState(false)
+  const [shine, setShine] = useState({ x: 50, y: 50, opacity: 0 })
 
   function onMouseMove(e: React.MouseEvent<HTMLDivElement>) {
     const card = cardRef.current
@@ -161,60 +165,118 @@ function TileCard({
     const y = e.clientY - r.top
     const cx = r.width / 2
     const cy = r.height / 2
-    const rotateX = ((y - cy) / cy) * -8
-    const rotateY = ((x - cx) / cx) * 8
-    setTransform(`perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.03, 1.03, 1.03)`)
+    const pctX = x / r.width
+    const pctY = y / r.height
+
+    const rotateX = ((y - cy) / cy) * -10
+    const rotateY = ((x - cx) / cx) * 10
+    setTransform(`perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.04, 1.04, 1.04)`)
+
+    // Parallax background image opposite to cursor
+    const imgX = (pctX - 0.5) * -20
+    const imgY = (pctY - 0.5) * -20
+    setImageTransform(`scale(1.12) translate(${imgX}px, ${imgY}px)`)
+
+    // Shine follows cursor
+    setShine({ x: pctX * 100, y: pctY * 100, opacity: 1 })
   }
 
   function reset() {
-    setTransform("perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)")
+    setTransform("perspective(1200px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)")
+    setImageTransform("scale(1) translate(0px, 0px)")
+    setShine({ x: 50, y: 50, opacity: 0 })
     setIsHovered(false)
   }
+
+  const hasImage = Boolean(cat.coverImage)
 
   const innerCard = (
     <motion.div
       ref={cardRef}
-      initial={{ opacity: 0, y: 40 }}
+      initial={{ opacity: 0, y: 50 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.5, delay: index * 0.06 }}
+      transition={{ duration: 0.6, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
       onMouseMove={onMouseMove}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={reset}
       style={{ transform, transformStyle: "preserve-3d" }}
-      className={`min-w-[260px] sm:min-w-[300px] h-[320px] rounded-2xl border bg-card p-6 flex flex-col justify-between cursor-pointer transition-shadow duration-300 snap-start ${
+      className={`relative min-w-[260px] sm:min-w-[300px] h-[380px] sm:h-[420px] rounded-2xl border overflow-hidden cursor-pointer snap-start transition-shadow duration-300 ${
         cat.available === false
           ? "border-dashed border-border opacity-70"
-          : "border-border hover:border-primary/60 hover:shadow-2xl"
+          : "border-border hover:border-primary/50 hover:shadow-2xl"
       }`}
     >
-      <div className="flex items-start justify-between">
-        <div className="text-5xl" style={{ transform: "translateZ(40px)" }}>
-          {cat.icon || "🎨"}
-        </div>
-        {cat.available === false && (
-          <span className="text-[10px] uppercase tracking-wider rounded-full bg-muted px-2 py-1 text-muted-foreground border border-border">
-            Soon
-          </span>
+      {/* Background image layer */}
+      <div
+        ref={imageRef}
+        className="absolute inset-0 bg-cover bg-center transition-transform duration-200 ease-out"
+        style={{
+          backgroundImage: hasImage ? `url(${cat.coverImage})` : undefined,
+          backgroundColor: hasImage ? undefined : "hsl(var(--muted))",
+          transform: imageTransform,
+        }}
+      >
+        {!hasImage && (
+          <div className="absolute inset-0 flex items-center justify-center text-8xl opacity-20">
+            {cat.icon || "🎨"}
+          </div>
         )}
       </div>
 
-      <div style={{ transform: "translateZ(30px)" }}>
-        <h3 className="text-xl font-bold leading-tight">{cat.name}</h3>
-        {cat.description && (
-          <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{cat.description}</p>
-        )}
-        <div className="flex items-center justify-between mt-5">
-          <span className="text-xs text-muted-foreground uppercase tracking-wider">
-            {cat.imageCount ? `${cat.imageCount} images` : "No images yet"}
-          </span>
-          <span
-            className={`text-xs font-medium transition-transform duration-300 ${
-              isHovered ? "translate-x-1" : ""
-            }`}
+      {/* Gradient overlays for readability */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-transparent to-transparent pointer-events-none" />
+
+      {/* Shine effect */}
+      <div
+        className="absolute inset-0 pointer-events-none transition-opacity duration-300"
+        style={{
+          opacity: shine.opacity,
+          background: `radial-gradient(circle at ${shine.x}% ${shine.y}%, rgba(255,255,255,0.18) 0%, transparent 50%)`,
+        }}
+      />
+
+      {/* Content */}
+      <div className="relative z-10 h-full flex flex-col justify-between p-6 text-white" style={{ transform: "translateZ(50px)" }}>
+        <div className="flex items-start justify-between">
+          <motion.div
+            animate={{ scale: isHovered ? 1.15 : 1, rotate: isHovered ? -6 : 0 }}
+            transition={{ duration: 0.3 }}
+            className="text-4xl drop-shadow-lg"
           >
-            {cat.available === false ? "—" : "Start →"}
-          </span>
+            {cat.icon || "🎨"}
+          </motion.div>
+          {cat.available === false && (
+            <span className="text-[10px] uppercase tracking-wider rounded-full bg-white/10 backdrop-blur px-2 py-1 text-white border border-white/20">
+              Soon
+            </span>
+          )}
+        </div>
+
+        <div>
+          <motion.h3
+            className="text-2xl sm:text-3xl font-bold leading-tight drop-shadow-lg"
+            animate={{ y: isHovered ? -4 : 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            {cat.name}
+          </motion.h3>
+          {cat.description && (
+            <p className="text-sm text-white/80 mt-2 line-clamp-2 drop-shadow">{cat.description}</p>
+          )}
+          <div className="flex items-center justify-between mt-5">
+            <span className="text-xs text-white/70 uppercase tracking-wider">
+              {cat.imageCount ? `${cat.imageCount} images` : "No images yet"}
+            </span>
+            <motion.span
+              className="text-sm font-semibold text-white"
+              animate={{ x: isHovered ? 6 : 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              {cat.available === false ? "—" : "Start →"}
+            </motion.span>
+          </div>
         </div>
       </div>
     </motion.div>
