@@ -5,6 +5,7 @@ import { useAuth } from "@/components/auth/auth-provider"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { useSearchParams, useRouter } from "next/navigation"
+import { CategoryTiles } from "@/components/landing/category-tiles"
 import { useEffect, useRef, useState, useCallback } from "react"
 import { TIMER_OPTIONS, DIFFICULTY_OPTIONS } from "@/lib/utils/constants"
 
@@ -173,19 +174,11 @@ function PracticeContent() {
 
   if (step === "category") {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-8">
-        <h1 className="text-3xl font-bold mb-2">Choose a Category</h1>
-        <p className="text-muted-foreground mb-8">Select what you want to practice</p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-          {categories.map((cat: any) => (
-            <button key={cat.id} onClick={() => selectCategory(cat)}
-              className="group rounded-xl border border-border bg-card p-6 text-center hover:border-primary/50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
-            >
-              <div className="text-3xl mb-2 group-hover:scale-125 group-hover:-rotate-6 transition-transform duration-300">{cat.icon || "🎨"}</div>
-              <h3 className="font-medium text-sm">{cat.name}</h3>
-              {cat.imageCount > 0 && <p className="text-xs text-muted-foreground mt-1">{cat.imageCount} images</p>}
-            </button>
-          ))}
+      <div className="min-h-screen px-4 py-8 bg-gradient-to-b from-background to-muted/30">
+        <div className="mx-auto max-w-7xl">
+          <h1 className="text-3xl sm:text-4xl font-bold mb-2">Choose a Category</h1>
+          <p className="text-muted-foreground mb-8">Scroll through GSAP-style tiles and pick what you want to practice</p>
+          <CategoryTiles items={categories.map((c: any) => ({ ...c, available: true }))} onSelect={(cat) => selectCategory(cat)} />
         </div>
       </div>
     )

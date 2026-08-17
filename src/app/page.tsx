@@ -7,7 +7,7 @@ import { Marquee } from "@/components/landing/marquee"
 import { Counter } from "@/components/landing/counter"
 import { LandingEffects } from "@/components/landing/landing-effects"
 import { LiveCounter } from "@/components/landing/live-counter"
-import { ProximityGrid } from "@/components/landing/proximity-grid"
+import { CategoryTiles } from "@/components/landing/category-tiles"
 import { motion } from "framer-motion"
 
 const testimonials = [
@@ -28,19 +28,6 @@ const categoryNames = [
     "Hands", "Feet", "Animals", "Birds",
     "Architecture", "Still Life", "Vehicles", "Nature",
     "Character Poses", "Gesture Drawing", "Fashion Illustration",
-  ]
-
-  const categoryGridItems = [
-    { name: "Object Drawing", slug: "object-drawing", icon: "📦", available: true, href: "/category/object-drawing" },
-    { name: "Human Figure", slug: "human-figure", icon: "🧍", available: true, href: "/category/human-figure" },
-    { name: "Cartoon", slug: "cartoon-character", icon: "🦸", available: true, href: "/category/cartoon-character" },
-    { name: "Perspective", slug: "perspective", icon: "📐", available: false },
-    { name: "Hands", slug: "hands", icon: "🤚", available: false },
-    { name: "Animals", slug: "animals", icon: "🐾", available: false },
-    { name: "Vehicles", slug: "vehicles", icon: "🚗", available: false },
-    { name: "Nature", slug: "nature", icon: "🌿", available: false },
-    { name: "Birds", slug: "birds", icon: "🐦", available: false },
-    { name: "Gesture", slug: "gesture-drawing", icon: "✍️", available: false },
   ]
 
 export default function HomePage() {
@@ -69,7 +56,7 @@ export default function HomePage() {
         <Marquee items={categoryNames} />
       </section>
 
-      <section id="categories" className="border-t border-border py-20 bg-gradient-to-b from-muted/30 to-background scroll-mt-20">
+      <section id="categories" className="border-t border-border py-20 bg-gradient-to-b from-muted/30 to-background scroll-mt-20 overflow-hidden">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -79,13 +66,13 @@ export default function HomePage() {
             className="text-center mb-12"
           >
             <h2 className="text-3xl sm:text-4xl font-bold">
-              Pick a category. <span className="text-primary">Move your cursor.</span>
+              Pick a category. <span className="text-primary">Scroll & tilt.</span>
             </h2>
             <p className="text-muted-foreground mt-2">
-              Cards scale toward you — GSAP.com style proximity interaction.
+              GSAP-style horizontal tiles. New categories auto-appear from admin.
             </p>
           </motion.div>
-          <ProximityGrid items={categoryGridItems} />
+          <CategoryTiles apiUrl="/api/categories" />
         </div>
       </section>
 
