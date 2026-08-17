@@ -176,8 +176,8 @@ function PracticeContent() {
     return (
       <div className="min-h-screen px-4 py-8 bg-gradient-to-b from-background to-muted/30">
         <div className="mx-auto max-w-7xl">
-          <h1 className="text-3xl sm:text-4xl font-bold mb-2">Choose a Category</h1>
-          <p className="text-muted-foreground mb-8">Scroll through GSAP-style tiles and pick what you want to practice</p>
+        <h1 className="text-3xl sm:text-4xl font-bold mb-2">Choose a Category</h1>
+        <p className="text-muted-foreground mb-8">Pick a subject and start your daily timed practice.</p>
           <CategoryTiles items={categories.map((c: any) => ({ ...c, available: true }))} onSelect={(cat) => selectCategory(cat)} />
         </div>
       </div>
