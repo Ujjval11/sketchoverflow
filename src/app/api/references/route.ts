@@ -7,6 +7,8 @@ export async function GET(request: Request) {
   const categorySlug = searchParams.get("category")
   const duration = searchParams.get("duration")
   const difficulty = searchParams.get("difficulty")
+  const limitParam = searchParams.get("limit")
+  const limit = limitParam ? Math.min(Math.max(Number(limitParam) || 0, 0), 1000) : 1000
 
   try {
     const filters: Record<string, unknown> = { isPublished: true }
@@ -33,7 +35,7 @@ export async function GET(request: Request) {
     }
 
     const [allImages, total] = await Promise.all([
-      prisma.referenceImage.findMany({ where: filters, take: 1000 }),
+      prisma.referenceImage.findMany({ where: filters, take: limit }),
       prisma.referenceImage.count({ where: filters }),
     ])
     const images = allImages.sort(() => Math.random() - 0.5)

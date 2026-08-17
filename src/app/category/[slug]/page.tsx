@@ -26,7 +26,7 @@ export default function CategoryPage() {
       if (cancelled) return
       const found = (catData.categories || []).find((c: any) => c.slug === slug)
       setCategory(found || null)
-      setImages((refData.images || []).map((i: any) => i.url))
+      setImages((refData.images || []).slice(0, 4).map((i: any) => i.url))
       setLoading(false)
     })
     return () => { cancelled = true }
