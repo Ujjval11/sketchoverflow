@@ -218,8 +218,8 @@ function TileCard({
         }}
       >
         {!hasImage && (
-          <div className="absolute inset-0 flex items-center justify-center text-8xl opacity-20">
-            {cat.icon || "🎨"}
+          <div className="absolute inset-0 flex items-center justify-center">
+            <span className="text-xs uppercase tracking-widest text-muted-foreground">No preview</span>
           </div>
         )}
       </div>
@@ -238,15 +238,8 @@ function TileCard({
       />
 
       {/* Content */}
-      <div className="relative z-10 h-full flex flex-col justify-between p-6 text-white" style={{ transform: "translateZ(50px)" }}>
-        <div className="flex items-start justify-between">
-          <motion.div
-            animate={{ scale: isHovered ? 1.15 : 1, rotate: isHovered ? -6 : 0 }}
-            transition={{ duration: 0.3 }}
-            className="text-4xl drop-shadow-lg"
-          >
-            {cat.icon || "🎨"}
-          </motion.div>
+      <div className="relative z-10 h-full flex flex-col justify-end p-6 text-white" style={{ transform: "translateZ(50px)" }}>
+        <div className="absolute top-6 right-6">
           {cat.available === false && (
             <span className="text-[10px] uppercase tracking-wider rounded-full bg-white/10 backdrop-blur px-2 py-1 text-white border border-white/20">
               Soon
