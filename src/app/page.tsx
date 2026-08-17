@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { Hero } from "@/components/landing/hero"
 import { ArticlesSection } from "@/components/landing/articles-section"
 import { Marquee } from "@/components/landing/marquee"
@@ -31,6 +32,8 @@ const categoryNames = [
   ]
 
 export default function HomePage() {
+  const router = useRouter()
+
   useEffect(() => {
     const hash = window.location.hash
     if (hash.includes("access_token=") && hash.includes("type=")) {
@@ -72,7 +75,10 @@ export default function HomePage() {
               Every sketch starts with the right subject. Find yours.
             </p>
           </motion.div>
-          <CategoryTiles apiUrl="/api/categories" />
+          <CategoryTiles
+            apiUrl="/api/categories"
+            onSelect={(cat) => router.push(`/practice?category=${cat.slug}`)}
+          />
         </div>
       </section>
 

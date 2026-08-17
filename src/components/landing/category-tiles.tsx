@@ -207,40 +207,28 @@ function TileCard({
           : "border-border hover:border-primary/50 hover:shadow-2xl"
       }`}
     >
-      {/* Background: blurred fill so no empty gaps */}
-      {hasImage && (
-        <img
+      {/* Full-bleed image covering the entire tile */}
+      {hasImage ? (
+        <motion.img
           src={cat.coverImage!}
-          alt=""
-          className="absolute inset-0 w-full h-full object-cover blur-md scale-110 opacity-60"
+          alt={cat.name}
+          onLoad={() => setImgLoaded(true)}
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
+            imgLoaded ? "opacity-100" : "opacity-0"
+          }`}
+          style={{ transform: imageTransform }}
+          animate={{ scale: isHovered ? 1.06 : 1 }}
+          transition={{ duration: 0.4 }}
         />
+      ) : (
+        <div className="absolute inset-0 bg-muted flex items-center justify-center">
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">No preview</span>
+        </div>
       )}
 
-      {/* Fallback muted background */}
-      {!hasImage && <div className="absolute inset-0 bg-muted" />}
-
-      {/* Foreground: contained image so full drawing is visible */}
-      <div className="absolute inset-0 flex items-center justify-center p-6 pb-28">
-        {hasImage ? (
-          <motion.img
-            src={cat.coverImage!}
-            alt={cat.name}
-            onLoad={() => setImgLoaded(true)}
-            className={`max-w-full max-h-full object-contain rounded-lg shadow-2xl border border-white/10 transition-opacity duration-500 ${
-              imgLoaded ? "opacity-100" : "opacity-0"
-            }`}
-            style={{ transform: imageTransform }}
-            animate={{ scale: isHovered ? 1.04 : 1 }}
-            transition={{ duration: 0.3 }}
-          />
-        ) : (
-          <span className="text-xs uppercase tracking-widest text-muted-foreground">No preview</span>
-        )}
-      </div>
-
       {/* Gradient overlays for readability */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/10 pointer-events-none" />
-      <div className="absolute inset-0 bg-gradient-to-br from-black/30 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-transparent to-transparent pointer-events-none" />
 
       {/* Shine effect */}
       <div
