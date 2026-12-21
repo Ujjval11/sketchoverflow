@@ -1,20 +1,11 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
-import { supabaseAdmin } from "@/lib/supabase/admin"
+import { checkAdmin } from "@/lib/auth-helpers"
 import { prisma } from "@/lib/prisma/db"
-
-async function checkAdmin() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return null
-  const db = await prisma.user.findUnique({ where: { id: user.id }, select: { role: true } })
-  if (!db || db.role !== "admin") return null
-  return user
-}
+import { uploadToR2, deleteFromR2, getR2Env } from "@/lib/r2"
 
 export async function GET(request: Request) {
   try {
-    const admin = await checkAdmin()
+    const admin = await checkAdmin(request)
     if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 })
     const { searchParams } = new URL(request.url)
     const categoryId = searchParams.get("categoryId")
@@ -38,7 +29,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const admin = await checkAdmin()
+    const admin = await checkAdmin(request)
     if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 })
 
     const contentType = request.headers.get("content-type") || ""
@@ -53,19 +44,11 @@ export async function POST(request: Request) {
 
       if (!file || !categoryId) return NextResponse.json({ error: "File and category required" }, { status: 400 })
 
-      const { data: bucket } = await supabaseAdmin.storage.getBucket("references")
-      if (!bucket) {
-        await supabaseAdmin.storage.createBucket("references", { public: true, fileSizeLimit: 10485760 })
-      }
-
       const ext = file.name.split(".").pop() || "png"
-      const fileName = `references/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`
-      const bytes = await file.arrayBuffer()
-      const { error: uploadError } = await supabaseAdmin.storage.from("references").upload(fileName, bytes, { contentType: file.type })
-      if (uploadError) return NextResponse.json({ error: uploadError.message }, { status: 500 })
-
-      const { data: urlData } = supabaseAdmin.storage.from("references").getPublicUrl(fileName)
-      const url = urlData.publicUrl
+      const fileName = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`
+      const r2Env = getR2Env()
+      const { url, error: uploadError } = await uploadToR2(r2Env, "references", fileName, file, file.type)
+      if (uploadError) return NextResponse.json({ error: uploadError }, { status: 500 })
 
       const image = await prisma.referenceImage.create({
         data: { url, categoryId, isPublished, duration, difficulty },
@@ -90,7 +73,7 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const admin = await checkAdmin()
+  const admin = await checkAdmin(request)
   if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 })
 
   try {
@@ -107,7 +90,7 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const admin = await checkAdmin()
+  const admin = await checkAdmin(request)
   if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   const { searchParams } = new URL(request.url)
   const id = searchParams.get("id")
@@ -128,7 +111,8 @@ export async function DELETE(request: Request) {
 
     const pathMatch = image.url.match(/\/references\/(.+)$/)
     if (pathMatch) {
-      await supabaseAdmin.storage.from("references").remove([pathMatch[1]]).catch(() => {})
+      const r2Env = getR2Env()
+      await deleteFromR2(r2Env, "references", pathMatch[1]).catch(() => {})
     }
 
     return NextResponse.json({ success: true })

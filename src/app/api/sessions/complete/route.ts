@@ -1,15 +1,14 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
+import { getSession } from "@/lib/auth-helpers"
 import { prisma } from "@/lib/prisma/db"
 
-export async function POST() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+export async function POST(request: Request) {
+  const session = await getSession(request)
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   try {
     await prisma.user.update({
-      where: { id: user.id },
+      where: { id: session.userId },
       data: {
         streak: { increment: 1 },
         lastPracticeDate: new Date(),

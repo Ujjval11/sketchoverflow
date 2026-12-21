@@ -32,10 +32,10 @@ export default function CommunityPage() {
         </div>
       ) : (
         <Card>
-          <CardContent className="p-12 text-center">
-            <div className="text-4xl mb-4">🎨</div>
+          <CardContent className="p-12 text-center space-y-2">
+            <p className="text-xs font-semibold tracking-[0.2em] uppercase text-primary">Empty</p>
             <p className="text-lg font-medium">Community Coming Soon</p>
-            <p className="text-sm text-muted-foreground mt-1">Share your drawings and connect with other artists.</p>
+            <p className="text-sm text-muted-foreground">Share your drawings and connect with other artists.</p>
           </CardContent>
         </Card>
       )}

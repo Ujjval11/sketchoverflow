@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Avatar } from "@/components/ui/avatar"
-import { updateProfile, uploadAvatar, updateTheme } from "@/lib/supabase/actions"
+import { updateProfile, uploadAvatar, updateTheme } from "@/lib/auth-actions"
 import { useTheme } from "@/components/theme-provider"
 import { useEffect, useState, useRef } from "react"
 
@@ -72,43 +72,78 @@ export default function ProfilePage() {
     return d.toISOString().slice(0, 10)
   })
 
-  const diffColors: Record<string, string> = { Starter: "bg-green-500", Intermediate: "bg-amber-500", Pro: "bg-red-500" }
+  const diffColors: Record<string, string> = { Starter: "bg-primary", Intermediate: "bg-primary/70", Pro: "bg-error" }
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 space-y-6">
-      <div className="flex gap-2">
-        <button onClick={() => setTab("overview")}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${tab === "overview" ? "bg-primary text-primary-foreground shadow-sm" : "bg-muted hover:bg-muted/80"}`}>Stats</button>
-        <button onClick={() => setTab("settings")}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${tab === "settings" ? "bg-primary text-primary-foreground shadow-sm" : "bg-muted hover:bg-muted/80"}`}>Edit Profile</button>
+      <div className="border border-border bg-card">
+        <div className="flex flex-col gap-4 border-b border-border bg-primary px-5 py-4 text-primary-foreground sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] opacity-70">Artist File</p>
+            <h1 className="mt-1 text-3xl font-bold leading-none">{userData.name || "Artist"}</h1>
+            <p className="mt-1 truncate text-sm text-primary-foreground/80">{userData.email}</p>
+          </div>
+          <div className="flex gap-6 text-left">
+            <div>
+              <p className="text-xl font-bold leading-none">{s.level ?? 1}</p>
+              <p className="mt-1 text-[10px] uppercase tracking-[0.16em] opacity-70">Level</p>
+            </div>
+            <div className="border-l border-primary-foreground/20 pl-6">
+              <p className="text-xl font-bold leading-none">{s.streak ?? 0}</p>
+              <p className="mt-1 text-[10px] uppercase tracking-[0.16em] opacity-70">Streak</p>
+            </div>
+            <div className="border-l border-primary-foreground/20 pl-6">
+              <p className="text-xl font-bold leading-none">{s.coins ?? 0}</p>
+              <p className="mt-1 text-[10px] uppercase tracking-[0.16em] opacity-70">Coins</p>
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-0">
+          {([["overview", "Stats"], ["settings", "Edit Profile"]] as const).map(([key, label], i) => (
+            <button key={key} onClick={() => setTab(key)}
+              className={`border-b-2 px-5 py-3 text-sm font-medium transition-colors ${
+                i > 0 ? "border-l border-border" : ""
+              } ${
+                tab === key
+                  ? "border-b-primary bg-primary/5 text-primary"
+                  : "border-b-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+              }`}>
+              <span className="mr-2 text-[10px] uppercase tracking-[0.16em] opacity-60">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {tab === "overview" && (
         <div className="space-y-6">
           <Card className="relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5" />
+            <div className="absolute inset-0 bg-muted/40" />
             <CardContent className="relative p-6 flex flex-col sm:flex-row items-center gap-6">
               <div className="relative">
-                <div className="w-24 h-24 rounded-full ring-4 ring-background overflow-hidden shadow-md">
+                <div className="w-24 h-24 rounded-none ring-4 ring-background overflow-hidden">
                   <Avatar src={avatarUrl} name={userData.name || userData.email} size="lg" />
                 </div>
               </div>
               <div className="text-center sm:text-left flex-1">
-                <h1 className="text-2xl font-bold">{userData.name || "Artist"}</h1>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">Profile</p>
+                <h2 className="mt-1 text-2xl font-bold">{userData.name || "Artist"}</h2>
                 <p className="text-muted-foreground">{userData.email}</p>
                 {profileData?.bio && <p className="text-sm mt-2 italic text-muted-foreground">&ldquo;{profileData.bio}&rdquo;</p>}
                 <p className="text-xs text-muted-foreground mt-1">Joined {fmtDate(s.user?.joinedAt)}</p>
               </div>
               <div className="flex gap-4 text-center">
-                <div className="rounded-xl bg-gradient-to-b from-primary/10 to-primary/5 p-3 min-w-[72px]">
+                <div className="rounded-none border border-border bg-muted p-3 min-w-[72px]">
                   <p className="text-xl font-bold">{s.level ?? 1}</p>
                   <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Level</p>
                 </div>
-                <div className="rounded-xl bg-gradient-to-b from-amber-500/10 to-amber-500/5 p-3 min-w-[72px]">
+                <div className="rounded-none border border-border bg-muted p-3 min-w-[72px]">
                   <p className="text-xl font-bold">{s.streak ?? 0}</p>
                   <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Streak</p>
                 </div>
-                <div className="rounded-xl bg-gradient-to-b from-green-500/10 to-green-500/5 p-3 min-w-[72px]">
+                <div className="rounded-none border border-border bg-muted p-3 min-w-[72px]">
                   <p className="text-xl font-bold">{s.coins ?? 0}</p>
                   <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Coins</p>
                 </div>
@@ -123,33 +158,33 @@ export default function ProfilePage() {
                   <span className="text-sm font-medium">Level {s.level} Progress</span>
                   <span className="text-xs text-muted-foreground">{s.xpProgress.current} / {s.xpProgress.needed} XP</span>
                 </div>
-                <div className="h-2.5 rounded-full bg-muted overflow-hidden">
-                  <div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary transition-all" style={{ width: `${s.xpProgress.progress * 100}%` }} />
+                <div className="h-2.5 rounded-none bg-muted overflow-hidden">
+                  <div className="h-full rounded-none bg-primary text-primary-foreground" style={{ width: `${s.xpProgress.progress * 100}%` }} />
                 </div>
               </CardContent>
             </Card>
           )}
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <Card className="hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"><CardContent className="p-4 text-center">
-              <span className="text-xl">🎯</span>
-              <p className="text-xl font-bold mt-1">{s.totalSessions ?? 0}</p>
-              <p className="text-xs text-muted-foreground">Sessions</p>
+            <Card className="hover:border-foreground/30 transition-all duration-300"><CardContent className="p-4 text-center">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Sessions</p>
+              <p className="text-2xl font-bold mt-1">{s.totalSessions ?? 0}</p>
+              <p className="text-xs text-muted-foreground">Completed</p>
             </CardContent></Card>
-            <Card className="hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"><CardContent className="p-4 text-center">
-              <span className="text-xl">🖼️</span>
-              <p className="text-xl font-bold mt-1">{s.imagesPracticed ?? 0}</p>
-              <p className="text-xs text-muted-foreground">Accessed</p>
+            <Card className="hover:border-foreground/30 transition-all duration-300"><CardContent className="p-4 text-center">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Accessed</p>
+              <p className="text-2xl font-bold mt-1">{s.imagesPracticed ?? 0}</p>
+              <p className="text-xs text-muted-foreground">References</p>
             </CardContent></Card>
-            <Card className="hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"><CardContent className="p-4 text-center">
-              <span className="text-xl">⏱️</span>
-              <p className="text-xl font-bold mt-1">{fmtDuration(s.totalTimeSpent)}</p>
-              <p className="text-xs text-muted-foreground">Time</p>
+            <Card className="hover:border-foreground/30 transition-all duration-300"><CardContent className="p-4 text-center">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Time</p>
+              <p className="text-2xl font-bold mt-1">{fmtDuration(s.totalTimeSpent)}</p>
+              <p className="text-xs text-muted-foreground">On the page</p>
             </CardContent></Card>
-            <Card className="hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"><CardContent className="p-4 text-center">
-              <span className="text-xl">📂</span>
-              <p className="text-xl font-bold mt-1">{s.categoriesAccessed ?? 0}</p>
-              <p className="text-xs text-muted-foreground">Categories</p>
+            <Card className="hover:border-foreground/30 transition-all duration-300"><CardContent className="p-4 text-center">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Categories</p>
+              <p className="text-2xl font-bold mt-1">{s.categoriesAccessed ?? 0}</p>
+              <p className="text-xs text-muted-foreground">Explored</p>
             </CardContent></Card>
           </div>
 
@@ -163,9 +198,9 @@ export default function ProfilePage() {
                     const pct = (count / maxSessions) * 100
                     return (
                       <div key={day} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-                        <span className="text-[10px] text-muted-foreground font-mono">{count}</span>
-                        <div className="w-full bg-primary/20 rounded-t" style={{ height: `${Math.max(pct, 1)}%` }}>
-                          <div className="h-full w-full bg-primary/60 rounded-t" style={{ height: `${pct}%` }} />
+                        <span className="text-[10px] text-muted-foreground tabular-nums">{count}</span>
+                        <div className="w-full bg-primary/20 rounded-t-none" style={{ height: `${Math.max(pct, 1)}%` }}>
+                          <div className="h-full w-full bg-primary/60 rounded-t-none" style={{ height: `${pct}%` }} />
                         </div>
                         <span className="text-[10px] text-muted-foreground">{days[new Date(day).getDay()]}</span>
                       </div>
@@ -188,8 +223,8 @@ export default function ProfilePage() {
                           <span className="font-medium">{c.category}</span>
                           <span className="text-muted-foreground">{c.sessions}</span>
                         </div>
-                        <div className="h-2 rounded-full bg-muted overflow-hidden">
-                          <div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary" style={{ width: `${Math.min((c.sessions / Math.max(s.totalSessions, 1)) * 100, 100)}%` }} />
+                        <div className="h-2 rounded-none bg-muted overflow-hidden">
+                          <div className="h-full rounded-none bg-primary" style={{ width: `${Math.min((c.sessions / Math.max(s.totalSessions, 1)) * 100, 100)}%` }} />
                         </div>
                       </div>
                     ))}
@@ -204,8 +239,8 @@ export default function ProfilePage() {
                 <CardContent>
                   <div className="grid grid-cols-3 gap-3">
                     {s.difficultyBreakdown.map((d: any) => (
-                      <div key={d.difficulty} className="text-center rounded-lg bg-muted/30 p-4">
-                        <div className={`h-1.5 rounded-full mb-3 ${diffColors[d.difficulty] || "bg-gray-400"}`} style={{ opacity: 0.5 }} />
+                      <div key={d.difficulty} className="text-center rounded-none bg-muted/30 p-4">
+                        <div className={`h-1.5 rounded-none mb-3 ${diffColors[d.difficulty] || "bg-primary"}`} style={{ opacity: 0.5 }} />
                         <p className="text-xl font-bold">{d.count}</p>
                         <p className="text-xs text-muted-foreground">{d.difficulty}</p>
                       </div>
@@ -221,7 +256,7 @@ export default function ProfilePage() {
               <h2 className="text-lg font-bold mb-3">Achievements</h2>
               <div className="flex flex-wrap gap-3">
                 {s.achievements.map((a: any) => (
-                  <div key={a.id} className="flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-500/10 to-yellow-500/10 px-4 py-2">
+                  <div key={a.id} className="flex items-center gap-2 rounded-none border border-primary/30 bg-primary/5 px-4 py-2">
                     <span className="text-lg">{a.icon}</span>
                     <div>
                       <p className="text-sm font-medium">{a.name}</p>
@@ -237,12 +272,12 @@ export default function ProfilePage() {
 
       {tab === "settings" && (
         <div className="space-y-6">
-          {message && <p className="text-sm bg-gradient-to-r from-primary/10 to-secondary/10 text-primary rounded-lg p-3">{message}</p>}
+          {message && <p className="text-sm border border-primary/30 bg-primary/5 text-primary rounded-none p-3">{message}</p>}
 
           <Card>
             <CardHeader><CardTitle>Profile Picture</CardTitle></CardHeader>
             <CardContent className="flex items-center gap-6">
-              <div className="ring-2 ring-primary/20 rounded-full shrink-0">
+              <div className="ring-2 ring-primary/20 rounded-none shrink-0">
                 <Avatar src={avatarUrl} name={user.name || user.email} size="lg" />
               </div>
               <div className="space-y-2">
@@ -285,9 +320,9 @@ export default function ProfilePage() {
                 </div>
                 <div className="space-y-2">
                   <Label>Bio</Label>
-                  <textarea name="bio" defaultValue={profileData?.bio || ""} className="flex h-20 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm resize-none" />
+                  <textarea name="bio" defaultValue={profileData?.bio || ""} className="flex h-20 w-full rounded-none border border-border bg-background px-3 py-2 text-sm resize-none" />
                 </div>
-                <Button type="submit" className="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">Save</Button>
+                <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90">Save</Button>
               </form>
             </CardContent>
           </Card>
@@ -300,7 +335,7 @@ export default function ProfilePage() {
                   <div className="space-y-2">
                     <Label>Skill Level</Label>
                     <select name="educationLevel" defaultValue={profileData?.educationLevel || ""}
-                      className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm">
+                      className="w-full h-10 rounded-none border border-border bg-background px-3 text-sm">
                       <option value="">Select</option>
                       {["beginner", "intermediate", "advanced", "professional"].map(o => (
                         <option key={o} value={o}>{o.charAt(0).toUpperCase() + o.slice(1)}</option>
@@ -310,7 +345,7 @@ export default function ProfilePage() {
                   <div className="space-y-2">
                     <Label>Primary Style</Label>
                     <select name="interests" defaultValue={profileData?.interests || ""}
-                      className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm">
+                      className="w-full h-10 rounded-none border border-border bg-background px-3 text-sm">
                       <option value="">Select</option>
                       {["Realism", "Anime/Manga", "Cartoon", "Abstract", "Portrait", "Fantasy", "Sketching", "Digital Art"].map(s => <option key={s} value={s}>{s}</option>)}
                     </select>
@@ -318,7 +353,7 @@ export default function ProfilePage() {
                   <div className="space-y-2">
                     <Label>Study Mode</Label>
                     <select name="studyMode" defaultValue={profileData?.studyMode || ""}
-                      className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm">
+                      className="w-full h-10 rounded-none border border-border bg-background px-3 text-sm">
                       <option value="">Select</option>
                       <option value="self-taught">Self-taught</option>
                       <option value="online">Online Courses</option>
@@ -329,7 +364,7 @@ export default function ProfilePage() {
                   <div className="space-y-2">
                     <Label>Goals</Label>
                     <select name="goals" defaultValue={profileData?.goals || ""}
-                      className="w-full h-10 rounded-lg border border-border bg-background px-3 text-sm">
+                      className="w-full h-10 rounded-none border border-border bg-background px-3 text-sm">
                       <option value="">Select</option>
                       <option value="practice">Daily Practice</option>
                       <option value="hobby">Hobby / Fun</option>
@@ -342,7 +377,7 @@ export default function ProfilePage() {
                     <Input name="institution" defaultValue={profileData?.institution || ""} />
                   </div>
                 </div>
-                <Button type="submit" className="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90">Save</Button>
+                <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90">Save</Button>
               </form>
             </CardContent>
           </Card>
@@ -353,7 +388,7 @@ export default function ProfilePage() {
               <div className="flex gap-3">
                 {(["light", "dark", "system"] as const).map(t => (
                   <button key={t} onClick={() => { setTheme(t); updateTheme(t) }}
-                    className={`flex-1 px-4 py-3 rounded-lg border text-sm font-medium transition-all ${theme === t ? "border-primary bg-gradient-to-r from-primary/10 to-secondary/10 text-primary shadow-sm" : "border-border hover:bg-muted"}`}
+                    className={`flex-1 px-4 py-3 rounded-none border text-sm font-medium transition-colors ${theme === t ? "border-primary bg-primary/5 text-primary" : "border-border hover:bg-muted"}`}
                   >
                     {t === "light" ? "☀️" : t === "dark" ? "🌙" : "💻"} {t.charAt(0).toUpperCase() + t.slice(1)}
                   </button>

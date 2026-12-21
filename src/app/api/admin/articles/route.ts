@@ -1,16 +1,7 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
-import { supabaseAdmin } from "@/lib/supabase/admin"
+import { checkAdmin } from "@/lib/auth-helpers"
 import { prisma } from "@/lib/prisma/db"
-
-async function checkAdmin() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return null
-  const db = await prisma.user.findUnique({ where: { id: user.id }, select: { role: true } })
-  if (!db || db.role !== "admin") return null
-  return user
-}
+import { uploadToR2, getR2Env } from "@/lib/r2"
 
 function slugify(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
@@ -18,7 +9,7 @@ function slugify(text: string): string {
 
 export async function GET(request: Request) {
   try {
-    const admin = await checkAdmin()
+    const admin = await checkAdmin(request)
     if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 })
 
     const { searchParams } = new URL(request.url)
@@ -40,7 +31,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const admin = await checkAdmin()
+  const admin = await checkAdmin(request)
   if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 })
 
   try {
@@ -57,17 +48,12 @@ export async function POST(request: Request) {
 
     let imageUrl: string | null = null
     if (file) {
-      const { data: bucket } = await supabaseAdmin.storage.getBucket("articles")
-      if (!bucket) {
-        await supabaseAdmin.storage.createBucket("articles", { public: true, fileSizeLimit: 10485760 })
-      }
       const ext = file.name.split(".").pop() || "png"
-      const fileName = `articles/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`
-      const bytes = await file.arrayBuffer()
-      const { error: uploadError } = await supabaseAdmin.storage.from("articles").upload(fileName, bytes, { contentType: file.type })
-      if (uploadError) return NextResponse.json({ error: uploadError.message }, { status: 500 })
-      const { data: urlData } = supabaseAdmin.storage.from("articles").getPublicUrl(fileName)
-      imageUrl = urlData.publicUrl
+      const fileName = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`
+      const r2Env = getR2Env()
+      const { url, error: uploadError } = await uploadToR2(r2Env, "articles", fileName, file, file.type)
+      if (uploadError) return NextResponse.json({ error: uploadError }, { status: 500 })
+      imageUrl = url
     }
 
     const article = await prisma.article.create({
@@ -80,7 +66,7 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const admin = await checkAdmin()
+  const admin = await checkAdmin(request)
   if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 })
 
   try {
@@ -100,17 +86,12 @@ export async function PUT(request: Request) {
     }
 
     if (file) {
-      const { data: bucket } = await supabaseAdmin.storage.getBucket("articles")
-      if (!bucket) {
-        await supabaseAdmin.storage.createBucket("articles", { public: true, fileSizeLimit: 10485760 })
-      }
       const ext = file.name.split(".").pop() || "png"
-      const fileName = `articles/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`
-      const bytes = await file.arrayBuffer()
-      const { error: uploadError } = await supabaseAdmin.storage.from("articles").upload(fileName, bytes, { contentType: file.type })
-      if (uploadError) return NextResponse.json({ error: uploadError.message }, { status: 500 })
-      const { data: urlData } = supabaseAdmin.storage.from("articles").getPublicUrl(fileName)
-      data.imageUrl = urlData.publicUrl
+      const fileName = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`
+      const r2Env = getR2Env()
+      const { url, error: uploadError } = await uploadToR2(r2Env, "articles", fileName, file, file.type)
+      if (uploadError) return NextResponse.json({ error: uploadError }, { status: 500 })
+      data.imageUrl = url
     }
 
     const article = await prisma.article.update({ where: { id }, data: { ...data, updatedAt: new Date().toISOString() } })
@@ -121,7 +102,7 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const admin = await checkAdmin()
+  const admin = await checkAdmin(request)
   if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   const { searchParams } = new URL(request.url)
   const id = searchParams.get("id")

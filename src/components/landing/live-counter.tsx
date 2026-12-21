@@ -43,10 +43,10 @@ export function LiveCounter({
   }, [spring])
 
   return (
-    <div className="inline-flex items-center gap-3 rounded-full border border-border bg-card/80 backdrop-blur px-5 py-2.5 shadow-sm">
+    <div className="inline-flex items-center gap-3 border border-border bg-card px-4 py-2">
       <span className="relative flex h-2.5 w-2.5">
-        <span className="absolute inline-flex h-full w-full rounded-full bg-success opacity-75 animate-ping" />
-        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-success" />
+        <span className="absolute inline-flex h-full w-full rounded-none bg-success opacity-75 animate-ping" />
+        <span className="relative inline-flex h-2.5 w-2.5 rounded-none bg-success" />
       </span>
       <motion.span
         key={display}

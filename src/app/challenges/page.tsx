@@ -61,7 +61,7 @@ export default function ChallengesPage() {
               const isJoining = participating === c.id
               const participants = c.participants || []
               return (
-                <Card key={c.id} className="overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                <Card key={c.id} className="overflow-hidden hover:border-foreground/30 transition-all duration-300">
                   <div className="flex flex-col sm:flex-row">
                     {c.imageUrl && (
                       <div className="sm:w-48 h-48 sm:h-auto bg-muted flex-shrink-0">
@@ -74,9 +74,9 @@ export default function ChallengesPage() {
                           <h3 className="text-xl font-bold">{c.title}</h3>
                           <span className="text-xs text-muted-foreground capitalize">{c.type} challenge</span>
                         </div>
-                        <span className={`text-xs px-2 py-1 rounded-full whitespace-nowrap ${
+                        <span className={`text-xs px-2 py-1 rounded-none whitespace-nowrap ${
                           DIFFICULTY_OPTIONS.find(d => d.value === c.difficulty)?.label === "Starter" ? "bg-success/10 text-success" :
-                          DIFFICULTY_OPTIONS.find(d => d.value === c.difficulty)?.label === "Intermediate" ? "bg-yellow-500/10 text-yellow-500" :
+                          DIFFICULTY_OPTIONS.find(d => d.value === c.difficulty)?.label === "Intermediate" ? "bg-primary/10 text-primary" :
                           c.difficulty ? "bg-error/10 text-error" : "bg-muted text-muted-foreground"
                         }`}>
                           {DIFFICULTY_OPTIONS.find(d => d.value === c.difficulty)?.label || "Any Level"}
@@ -86,10 +86,10 @@ export default function ChallengesPage() {
                       {c.description && <p className="text-sm text-muted-foreground">{c.description}</p>}
 
                       <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-                        {c.duration && <span className="px-2 py-1 rounded bg-muted">{Math.floor(c.duration / 60)}m{c.duration % 60 ? ` ${c.duration % 60}s` : ""}</span>}
-                        {c.rewardTitle && <span className="px-2 py-1 rounded bg-primary/5 text-primary">{c.rewardTitle}</span>}
-                        <span className="px-2 py-1 rounded bg-primary/5 text-primary">{c.rewardXP} XP</span>
-                        <span className="px-2 py-1 rounded bg-yellow-500/5 text-yellow-600">{c.rewardCoins} coins</span>
+                        {c.duration && <span className="px-2 py-1 rounded-none bg-muted">{Math.floor(c.duration / 60)}m{c.duration % 60 ? ` ${c.duration % 60}s` : ""}</span>}
+                        {c.rewardTitle && <span className="px-2 py-1 rounded-none bg-primary/5 text-primary">{c.rewardTitle}</span>}
+                        <span className="px-2 py-1 rounded-none bg-primary/5 text-primary">{c.rewardXP} XP</span>
+                        <span className="px-2 py-1 rounded-none bg-primary/5 text-primary">{c.rewardCoins} coins</span>
                       </div>
 
                       <div className="flex items-center justify-between pt-2 border-t border-border">
@@ -127,20 +127,20 @@ export default function ChallengesPage() {
         </section>
       ) : (
         <Card>
-          <CardContent className="p-12 text-center">
-            <div className="text-5xl mb-4">🎨</div>
+          <CardContent className="p-12 text-center space-y-2">
+            <p className="text-xs font-semibold tracking-[0.2em] uppercase text-primary">Empty</p>
             <p className="text-lg font-medium">No Active Challenges Right Now</p>
-            <p className="text-sm text-muted-foreground mt-1">Check back soon for new creative challenges!</p>
+            <p className="text-sm text-muted-foreground">Check back soon for new creative challenges!</p>
           </CardContent>
         </Card>
       )}
 
       {challenges.length === 0 && (
         <Card>
-          <CardContent className="p-12 text-center">
-            <div className="text-5xl mb-4">🏗️</div>
+          <CardContent className="p-12 text-center space-y-2">
+            <p className="text-xs font-semibold tracking-[0.2em] uppercase text-primary">Soon</p>
             <p className="text-lg font-medium">Challenges Coming Soon</p>
-            <p className="text-sm text-muted-foreground mt-1">The admin is setting up exciting drawing challenges for you.</p>
+            <p className="text-sm text-muted-foreground">The admin is setting up exciting drawing challenges for you.</p>
           </CardContent>
         </Card>
       )}

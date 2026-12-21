@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
-import { updatePassword } from "@/lib/supabase/actions"
+import { updatePassword } from "@/lib/auth-actions"
 import { useState } from "react"
 
 export default function UpdatePasswordPage() {
@@ -23,7 +23,7 @@ export default function UpdatePasswordPage() {
           <p className="text-sm text-muted-foreground mt-1">Enter your new password</p>
         </CardHeader>
         <CardContent>
-          {error && <p className="text-sm text-error bg-error/5 rounded-lg p-3 mb-4">{error}</p>}
+          {error && <p className="text-sm text-error bg-error/5 rounded-none p-3 mb-4">{error}</p>}
           <form action={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="password">New Password</Label>

@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
+import { getSession } from "@/lib/auth-helpers"
 import { prisma } from "@/lib/prisma/db"
 import { XP_PER_SESSION } from "@/lib/utils/constants"
 
 export async function POST(request: Request) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  const session = await getSession(request)
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   try {
     const { sessions } = await request.json()
@@ -15,7 +14,7 @@ export async function POST(request: Request) {
     }
 
     const data = sessions.map((s: any) => ({
-      userId: user.id,
+      userId: session.userId,
       referenceId: s.referenceId,
       duration: s.duration,
       isSkipped: s.isSkipped === true,
@@ -24,7 +23,7 @@ export async function POST(request: Request) {
     await prisma.practiceSession.createMany({ data })
 
     await prisma.user.update({
-      where: { id: user.id },
+      where: { id: session.userId },
       data: {
         xp: { increment: sessions.length * XP_PER_SESSION },
         streak: { increment: 1 },

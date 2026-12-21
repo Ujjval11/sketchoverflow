@@ -1,37 +1,34 @@
-import { createServerClient } from "@supabase/ssr"
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
 const protectedRoutes = ["/dashboard", "/progress", "/settings", "/admin", "/profile"]
 const authRoutes = ["/login", "/register"]
 
+// Better Auth session cookie name
+const SESSION_COOKIE = "__Secure-better-auth.session_token"
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  let supabaseResponse = NextResponse.next({ request })
+  // Canonical host: www → apex (avoids duplicate content for crawlers)
+  const host = request.headers.get("host") || ""
+  if (host.startsWith("www.")) {
+    const url = request.nextUrl.clone()
+    url.host = host.replace(/^www\./, "")
+    url.protocol = "https:"
+    return NextResponse.redirect(url, 308)
+  }
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() { return request.cookies.getAll() },
-          setAll(cookiesToSet: { name: string; value: string; options: any }[]) {
-          cookiesToSet.forEach(({ name, value, options }) => request.cookies.set(name, value))
-          supabaseResponse = NextResponse.next({ request })
-          cookiesToSet.forEach(({ name, value, options }) => supabaseResponse.cookies.set(name, value, options))
-        },
-      },
-    }
-  )
+  // Check for Better Auth session cookie
+  const sessionCookie = request.cookies.get(SESSION_COOKIE)
+  const isAuthenticated = !!sessionCookie?.value
 
-  const { data: { user } } = await supabase.auth.getUser()
   const isProtected = protectedRoutes.some((r) => pathname.startsWith(r))
   const isAuth = authRoutes.some((r) => pathname.startsWith(r))
 
   const redirectParam = request.nextUrl.searchParams.get("redirect")
 
-  if (isProtected && !user) {
+  if (isProtected && !isAuthenticated) {
     const loginUrl = new URL("/login", request.url)
     if (pathname !== "/login" && pathname !== "/register") {
       const redirectTarget = pathname === "/dashboard" ? "/profile" : pathname
@@ -40,15 +37,20 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl)
   }
 
-  if (isAuth && user) {
+  if (isAuth && isAuthenticated) {
     return NextResponse.redirect(new URL(redirectParam || "/profile", request.url))
   }
 
-  return supabaseResponse
+  const response = NextResponse.next()
+  // HTML must revalidate so deploys (hero copy, fonts) show immediately
+  if (!pathname.startsWith("/_next") && !pathname.startsWith("/api")) {
+    response.headers.set("Cache-Control", "public, max-age=0, must-revalidate")
+  }
+  return response
 }
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|api/auth/callback|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|api/auth|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 }

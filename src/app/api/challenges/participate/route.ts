@@ -1,24 +1,23 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
+import { getSession } from "@/lib/auth-helpers"
 import { prisma } from "@/lib/prisma/db"
 import { XP_DAILY_CHALLENGE } from "@/lib/utils/constants"
 
 export async function POST(request: Request) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  const session = await getSession(request)
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   try {
     const { challengeId } = await request.json()
     if (!challengeId) return NextResponse.json({ error: "Missing challengeId" }, { status: 400 })
 
     const existing = await prisma.challengeParticipant.findUnique({
-      where: { challengeId_userId: { challengeId, userId: user.id } },
+      where: { challengeId_userId: { challengeId, userId: session.userId } },
     })
     if (existing) return NextResponse.json({ error: "Already joined" }, { status: 409 })
 
     const participant = await prisma.challengeParticipant.create({
-      data: { challengeId, userId: user.id },
+      data: { challengeId, userId: session.userId },
     })
     return NextResponse.json({ participant }, { status: 201 })
   } catch (e: any) {
@@ -27,9 +26,8 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  const session = await getSession(request)
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   try {
     const { challengeId, score } = await request.json()
@@ -39,13 +37,13 @@ export async function PATCH(request: Request) {
     if (!challenge) return NextResponse.json({ error: "Challenge not found" }, { status: 404 })
 
     const participant = await prisma.challengeParticipant.upsert({
-      where: { challengeId_userId: { challengeId, userId: user.id } },
+      where: { challengeId_userId: { challengeId, userId: session.userId } },
       update: { score, completedAt: new Date() },
-      create: { challengeId, userId: user.id, score, completedAt: new Date() },
+      create: { challengeId, userId: session.userId, score, completedAt: new Date() },
     })
 
     await prisma.user.update({
-      where: { id: user.id },
+      where: { id: session.userId },
       data: {
         xp: { increment: challenge.rewardXP },
         coins: { increment: challenge.rewardCoins },

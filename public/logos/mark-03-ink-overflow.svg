@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="g" x1="12" y1="56" x2="52" y2="8" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e7d3c8"/><stop offset=".5" stop-color="#d4a59a"/><stop offset="1" stop-color="#a0616a"/>
+    </linearGradient>
+  </defs>
+  <!-- pen nib -->
+  <path d="M24 8h16l4 12-12 16-12-16z" fill="url(#g)"/>
+  <circle cx="32" cy="24" r="4.5" fill="#3d2c33"/>
+  <path d="M32 28v8" stroke="#3d2c33" stroke-width="3" stroke-linecap="round"/>
+  <!-- overflowing ink drops -->
+  <circle cx="32" cy="44" r="5.5" fill="url(#g)"/>
+  <circle cx="24" cy="54" r="3.2" fill="url(#g)" opacity=".75"/>
+  <circle cx="40" cy="55" r="2.4" fill="url(#g)" opacity=".55"/>
+</svg>

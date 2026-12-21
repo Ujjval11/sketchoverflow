@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @theme inline {
+  --font-sans: var(--font-display), "Fraunces", Georgia, serif;
+  --font-serif: var(--font-display), "Fraunces", Georgia, serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
@@ -13,39 +15,86 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-error: var(--error);
+  --color-error-foreground: #faf9f7;
   --color-success: var(--success);
 }
 
+html,
+body,
+button,
+input,
+textarea,
+select,
+code,
+pre,
+label,
+summary,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+a,
+span,
+li,
+td,
+th,
+div,
+figcaption,
+blockquote,
+html body * {
+  font-family: var(--font-display), "Fraunces", Georgia, serif !important;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #0f172a;
-  --primary: #6366f1;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #1e293b;
+  --background: #faf9f7;
+  --foreground: #141612;
+  --primary: #4d5d2c;
+  --primary-foreground: #faf9f7;
+  --secondary: #eceae4;
+  --secondary-foreground: #1a1c17;
   --card: #ffffff;
-  --card-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --border: #e2e8f0;
-  --error: #ef4444;
-  --success: #22c55e;
+  --card-foreground: #141612;
+  --muted: #eceae4;
+  --muted-foreground: #6b6f63;
+  --border: #d8d6cd;
+  --error: #a33b2a;
+  --success: #5a7d4a;
 }
 
 .dark {
-  --background: #0f172a;
-  --foreground: #f1f5f9;
-  --primary: #818cf8;
-  --primary-foreground: #0f172a;
-  --secondary: #1e293b;
-  --secondary-foreground: #f1f5f9;
-  --card: #1e293b;
-  --card-foreground: #f1f5f9;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --border: #334155;
-  --error: #f87171;
-  --success: #4ade80;
+  --background: #0c0d0b;
+  --foreground: #eceae4;
+  --primary: #a3b18a;
+  --primary-foreground: #12140f;
+  --secondary: #1a1c17;
+  --secondary-foreground: #eceae4;
+  --card: #141612;
+  --card-foreground: #eceae4;
+  --muted: #1a1c17;
+  --muted-foreground: #9a9e90;
+  --border: #2a2d24;
+  --error: #c45c4a;
+  --success: #7d9b6a;
 }
 
 html.lenis,

@@ -1,7 +1,5 @@
 "use client"
 
-import { createBrowserClient } from "@supabase/ssr"
-import { useRouter } from "next/navigation"
 import { createContext, useContext, useEffect, useState } from "react"
 
 interface User {
@@ -15,61 +13,80 @@ interface User {
 interface AuthContextType {
   user: User | null
   loading: boolean
+  refresh: () => Promise<void>
 }
 
-const AuthContext = createContext<AuthContextType>({ user: null, loading: true })
+const AuthContext = createContext<AuthContextType>({
+  user: null,
+  loading: true,
+  refresh: async () => {},
+})
+
+async function fetchSession(): Promise<User | null> {
+  try {
+    const r = await fetch("/api/auth/get-session", { credentials: "include" })
+    if (!r.ok) return null
+    const d = await r.json().catch(() => null)
+    const u = d?.user
+    if (!u) return null
+    return {
+      id: u.id,
+      email: u.email,
+      name: u.name,
+      avatarUrl: u.image || u.avatarUrl || null,
+      role: u.role || null,
+    }
+  } catch {
+    return null
+  }
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
-  const router = useRouter()
 
-  const supabase = createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  )
+  const refresh = async () => {
+    const u = await fetchSession()
+    setUser(u)
+    setLoading(false)
+  }
 
   useEffect(() => {
     let cancelled = false
+    let lastFetch = 0
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    fetchSession()
+      .then((u) => {
+        if (cancelled) return
+        lastFetch = Date.now()
+        setUser(u)
+        setLoading(false)
+      })
+      .catch(() => {
+        if (!cancelled) setLoading(false)
+      })
+
+    const onFocus = () => {
       if (cancelled) return
-      if (session?.user) {
-        setUser({
-          id: session.user.id,
-          email: session.user.email!,
-          name: session.user.user_metadata?.full_name || session.user.email!,
-          avatarUrl: session.user.user_metadata?.avatar_url || null,
-          role: null,
-        })
-        fetch("/api/auth/me").then(r => r.ok && r.json()).then(d => {
-          if (!cancelled && d?.user) setUser(d.user)
-        }).catch(() => {})
-      }
-      setLoading(false)
-    })
+      const now = Date.now()
+      if (now - lastFetch < 60_000) return
+      lastFetch = now
+      refresh()
+    }
+    window.addEventListener("focus", onFocus)
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        setUser({
-          id: session.user.id,
-          email: session.user.email!,
-          name: session.user.user_metadata?.full_name || session.user.email!,
-          avatarUrl: session.user.user_metadata?.avatar_url || null,
-          role: null,
-        })
-        fetch("/api/auth/me").then(r => r.ok && r.json()).then(d => {
-          if (!cancelled && d?.user) setUser(d.user)
-        }).catch(() => {})
-      } else { setUser(null) }
-      setLoading(false)
-      router.refresh()
-    })
-
-    return () => { cancelled = true; subscription.unsubscribe() }
+    return () => {
+      cancelled = true
+      window.removeEventListener("focus", onFocus)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  return <AuthContext.Provider value={{ user, loading }}>{children}</AuthContext.Provider>
+  return (
+    <AuthContext.Provider value={{ user, loading, refresh }}>
+      {children}
+    </AuthContext.Provider>
+  )
 }
 
 export const useAuth = () => useContext(AuthContext)

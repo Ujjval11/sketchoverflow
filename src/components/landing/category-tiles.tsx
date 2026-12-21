@@ -11,7 +11,7 @@ export interface CategoryTile {
   slug: string
   icon?: string
   description?: string | null
-  imageCount?: number
+  imageCount?: number | null
   coverImage?: string | null
   available?: boolean
 }
@@ -38,13 +38,16 @@ export function CategoryTiles({ items, apiUrl, onSelect, className = "" }: Categ
     fetch(apiUrl)
       .then((r) => r.json())
       .then((d) => {
-        const list = (d.categories || []).map((c: any) => ({
-          ...c,
-          available: (c.imageCount || 0) > 0,
-        }))
+        const list = (d.categories || [])
+          .filter((c: any) => (c.imageCount ?? 0) > 0 || c.available === true)
+          .map((c: any) => ({
+            ...c,
+            available:
+              typeof c.available === "boolean" ? c.available : (c.imageCount || 0) > 0,
+          }))
         setCategories(list)
       })
-      .catch(() => {})
+      .catch(() => setCategories([]))
       .finally(() => setLoading(false))
   }, [items, apiUrl])
 
@@ -69,9 +72,19 @@ export function CategoryTiles({ items, apiUrl, onSelect, className = "" }: Categ
         {Array.from({ length: 5 }).map((_, i) => (
           <div
             key={i}
-            className="min-w-[300px] h-[420px] rounded-2xl bg-muted border border-border animate-pulse"
+            className="min-w-[300px] h-[420px] rounded-none bg-muted border border-border animate-pulse"
           />
         ))}
+      </div>
+    )
+  }
+
+  if (categories.length === 0) {
+    return (
+      <div className={`rounded-none border border-dashed border-border bg-card p-10 text-center ${className}`}>
+        <p className="text-sm text-muted-foreground">
+          Live practice categories will appear here once reference images are published.
+        </p>
       </div>
     )
   }
@@ -80,7 +93,7 @@ export function CategoryTiles({ items, apiUrl, onSelect, className = "" }: Categ
     <div className={`relative group ${className}`}>
       <button
         onClick={() => scroll("left")}
-        className="absolute left-0 top-1/2 -translate-y-1/2 z-20 -ml-3 lg:-ml-5 h-12 w-12 rounded-full bg-card/90 backdrop-blur border border-border shadow-xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:scale-110 hover:border-primary/60 hover:bg-primary/10"
+        className="absolute left-0 top-1/2 -translate-y-1/2 z-20 -ml-3 lg:-ml-5 h-12 w-12 rounded-none bg-card border border-border flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 hover:border-primary/60 hover:bg-primary/10"
         aria-label="Scroll left"
       >
         <ChevronLeft className="h-5 w-5" />
@@ -98,7 +111,7 @@ export function CategoryTiles({ items, apiUrl, onSelect, className = "" }: Categ
 
       <button
         onClick={() => scroll("right")}
-        className="absolute right-0 top-1/2 -translate-y-1/2 z-20 -mr-3 lg:-mr-5 h-12 w-12 rounded-full bg-card/90 backdrop-blur border border-border shadow-xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:scale-110 hover:border-primary/60 hover:bg-primary/10"
+        className="absolute right-0 top-1/2 -translate-y-1/2 z-20 -mr-3 lg:-mr-5 h-12 w-12 rounded-none bg-card border border-border flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 hover:border-primary/60 hover:bg-primary/10"
         aria-label="Scroll right"
       >
         <ChevronRight className="h-5 w-5" />
@@ -110,7 +123,7 @@ export function CategoryTiles({ items, apiUrl, onSelect, className = "" }: Categ
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
             onClick={() => setComingSoon(null)}
           >
             <motion.div
@@ -119,7 +132,7 @@ export function CategoryTiles({ items, apiUrl, onSelect, className = "" }: Categ
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
               onClick={(e) => e.stopPropagation()}
-              className="max-w-md w-full rounded-xl border border-border bg-card p-8 text-center space-y-4 shadow-2xl"
+              className="max-w-md w-full rounded-none border border-border bg-card p-8 text-center space-y-4"
             >
               <div className="text-6xl">🚧</div>
               <h3 className="text-2xl font-bold">Coming Soon</h3>
@@ -129,7 +142,7 @@ export function CategoryTiles({ items, apiUrl, onSelect, className = "" }: Categ
               </p>
               <button
                 onClick={() => setComingSoon(null)}
-                className="inline-flex items-center justify-center font-medium rounded-lg transition-all duration-200 bg-primary text-white hover:bg-primary/90 hover:scale-[1.03] active:scale-[0.97] h-10 px-6 text-sm"
+                className="inline-flex items-center justify-center font-medium rounded-none transition-all duration-200 bg-primary text-primary-foreground hover:bg-primary/90   h-10 px-6 text-sm"
               >
                 Got it
               </button>
@@ -201,10 +214,10 @@ function TileCard({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={reset}
       style={{ transform, transformStyle: "preserve-3d" }}
-      className={`relative min-w-[260px] sm:min-w-[300px] h-[380px] sm:h-[420px] rounded-2xl border overflow-hidden cursor-pointer snap-start transition-shadow duration-300 ${
+      className={`relative min-w-[260px] sm:min-w-[300px] h-[380px] sm:h-[420px] rounded-none border overflow-hidden cursor-pointer snap-start transition-shadow duration-300 ${
         cat.available === false
           ? "border-dashed border-border opacity-70"
-          : "border-border hover:border-primary/50 hover:shadow-2xl"
+          : "border-border hover:border-foreground/30"
       }`}
     >
       {/* Full-bleed image covering the entire tile */}
@@ -240,10 +253,10 @@ function TileCard({
       />
 
       {/* Content */}
-      <div className="relative z-10 h-full flex flex-col justify-end p-6 text-white" style={{ transform: "translateZ(50px)" }}>
+      <div className="relative z-10 h-full flex flex-col justify-end p-6 text-[#faf9f7]" style={{ transform: "translateZ(50px)" }}>
         <div className="absolute top-6 right-6">
           {cat.available === false && (
-            <span className="text-[10px] uppercase tracking-wider rounded-full bg-white/10 backdrop-blur px-2 py-1 text-white border border-white/20">
+            <span className="text-[10px] uppercase tracking-wider rounded-none bg-primary/10 px-2 py-1 text-primary border border-primary/20">
               Soon
             </span>
           )}
@@ -251,21 +264,18 @@ function TileCard({
 
         <div>
           <motion.h3
-            className="text-2xl sm:text-3xl font-bold leading-tight drop-shadow-lg"
+            className="text-2xl sm:text-3xl font-bold leading-tight"
             animate={{ y: isHovered ? -4 : 0 }}
             transition={{ duration: 0.3 }}
           >
             {cat.name}
           </motion.h3>
           {cat.description && (
-            <p className="text-sm text-white/80 mt-2 line-clamp-2 drop-shadow">{cat.description}</p>
+            <p className="text-sm text-[#faf9f7]/80 mt-2 line-clamp-2">{cat.description}</p>
           )}
-          <div className="flex items-center justify-between mt-5">
-            <span className="text-xs text-white/70 uppercase tracking-wider">
-              {cat.imageCount ? `${cat.imageCount} images` : "No images yet"}
-            </span>
+          <div className="flex items-center justify-end mt-5">
             <motion.span
-              className="text-sm font-semibold text-white"
+              className="text-sm font-semibold text-[#faf9f7]"
               animate={{ x: isHovered ? 6 : 0 }}
               transition={{ duration: 0.3 }}
             >

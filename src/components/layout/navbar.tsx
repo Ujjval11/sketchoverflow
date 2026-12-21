@@ -5,9 +5,70 @@ import { useAuth } from "@/components/auth/auth-provider"
 import { useTheme } from "@/components/theme-provider"
 import { Button } from "@/components/ui/button"
 import { Avatar } from "@/components/ui/avatar"
-import { signOut } from "@/lib/supabase/actions"
-import { SITE_NAME } from "@/lib/utils/constants"
+import { signOut } from "@/lib/auth-actions"
+import { Logo } from "@/components/logo"
 import { useState } from "react"
+
+function ProfileIcon() {
+  return (
+    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <circle cx="12" cy="8" r="3.25" />
+      <path d="M5.5 19.5c1.6-3.2 4-4.75 6.5-4.75s4.9 1.55 6.5 4.75" />
+    </svg>
+  )
+}
+
+function AdminIcon() {
+  return (
+    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M12 3.5l7 3v5.2c0 4.2-2.8 7.2-7 8.8-4.2-1.6-7-4.6-7-8.8V6.5l7-3z" />
+      <path d="M9.5 12l1.8 1.8L15 10" />
+    </svg>
+  )
+}
+
+function SignOutIcon() {
+  return (
+    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M10 5H6.5A1.5 1.5 0 005 6.5v11A1.5 1.5 0 006.5 19H10" />
+      <path d="M14 8l4 4-4 4" />
+      <path d="M18 12H10" />
+    </svg>
+  )
+}
+
+function MenuRow({ href, onClick, icon, label, hint, danger }: {
+  href?: string
+  onClick?: () => void
+  icon: React.ReactNode
+  label: string
+  hint?: string
+  danger?: boolean
+}) {
+  const className = `group flex items-center gap-3 px-3 py-2.5 text-sm transition-colors border-l-2 border-transparent ${
+    danger
+      ? "text-error hover:bg-error/5 hover:border-error"
+      : "text-foreground hover:bg-muted/80 hover:border-primary"
+  }`
+  const inner = (
+    <>
+      <span className={`flex h-7 w-7 shrink-0 items-center justify-center border transition-colors ${
+        danger ? "border-error/25 text-error group-hover:bg-error/10" : "border-border text-muted-foreground group-hover:border-primary/40 group-hover:text-primary"
+      }`}>
+        {icon}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="font-medium leading-tight">{label}</span>
+        {hint && <span className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{hint}</span>}
+      </span>
+      <span className={`text-xs opacity-0 transition-opacity group-hover:opacity-100 ${danger ? "text-error" : "text-primary"}`}>→</span>
+    </>
+  )
+  if (href) {
+    return <Link href={href} onClick={onClick} className={className}>{inner}</Link>
+  }
+  return <button type="submit" className={`${className} w-full text-left`}>{inner}</button>
+}
 
 export function Navbar() {
   const { user, loading } = useAuth()
@@ -16,16 +77,10 @@ export function Navbar() {
   const [dropdownOpen, setDropdownOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/80 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2 font-bold text-xl">
-          <svg className="h-7 w-7 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
-            <path d="m15 5 4 4"/>
-            <path d="M7.5 20.5 19 9"/>
-            <circle cx="12" cy="12" r="10" strokeWidth="1" opacity="0.15"/>
-          </svg>
-          <span>{SITE_NAME}</span>
+        <Link href="/" className="flex items-center hover:opacity-90 transition-opacity">
+          <Logo />
         </Link>
 
         <nav className="hidden md:flex items-center gap-6">
@@ -37,6 +92,9 @@ export function Navbar() {
           </Link>
           <Link href="/articles" className="text-sm text-muted-foreground hover:text-foreground transition-colors relative after:absolute after:-bottom-1 after:left-0 after:h-[2px] after:w-full after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:after:scale-x-100">
             Articles
+          </Link>
+          <Link href="/guides" className="text-sm text-muted-foreground hover:text-foreground transition-colors relative after:absolute after:-bottom-1 after:left-0 after:h-[2px] after:w-full after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:after:scale-x-100">
+            Guides
           </Link>
           <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             className="text-muted-foreground hover:text-foreground transition-colors"
@@ -55,25 +113,62 @@ export function Navbar() {
           {user ? (
             <div className="relative">
               <button onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+                className={`flex items-center gap-2 border transition-colors ${dropdownOpen ? "border-primary/50 bg-primary/5" : "border-border hover:border-foreground/30"}`}
                 title="Account menu"
+                aria-expanded={dropdownOpen}
               >
                 <Avatar src={user.avatarUrl} name={user.name || user.email} size="sm" />
+                <span className="hidden lg:block max-w-[7rem] truncate pr-1 text-xs font-medium text-muted-foreground">
+                  {(user.name || user.email || "").split(" ")[0]}
+                </span>
               </button>
               {dropdownOpen && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setDropdownOpen(false)} />
-                  <div className="absolute right-0 top-full mt-2 w-52 rounded-xl border border-border bg-card shadow-lg z-20 py-1">
-                    <div className="px-3 py-2.5 text-sm font-medium border-b border-border truncate flex items-center gap-2">
-                      <Avatar src={user.avatarUrl} name={user.name || user.email} size="sm" />
-                      <span className="truncate">{user.name || user.email}</span>
+                  <div className="absolute right-0 top-full mt-2 w-64 rounded-none border border-border bg-card z-20 shadow-[0_12px_40px_-12px_rgba(20,22,18,0.35)] overflow-hidden">
+                    <div className="bg-primary text-primary-foreground px-3 py-3">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] opacity-70">Account</p>
+                      <div className="mt-2 flex items-center gap-3">
+                        <div className="border border-primary-foreground/25 bg-primary-foreground/10">
+                          <Avatar src={user.avatarUrl} name={user.name || user.email} size="sm" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold leading-tight">{user.name || "Artist"}</p>
+                          <p className="truncate text-[11px] opacity-75">{user.email}</p>
+                        </div>
+                      </div>
+                      <div className="mt-2.5 flex items-center justify-between border-t border-primary-foreground/15 pt-2">
+                        <span className="text-[10px] uppercase tracking-[0.16em] opacity-70">Role</span>
+                        <span className="border border-primary-foreground/30 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]">
+                          {user.role === "admin" ? "Admin" : "Member"}
+                        </span>
+                      </div>
                     </div>
-                    <Link href="/profile" className="block px-3 py-2 text-sm hover:bg-muted transition-colors" onClick={() => setDropdownOpen(false)}><span className="mr-1.5">👤</span> Profile</Link>
-                    {user.role === "admin" && <Link href="/admin" className="block px-3 py-2 text-sm hover:bg-muted transition-colors" onClick={() => setDropdownOpen(false)}><span className="mr-1.5">⚙️</span> Admin</Link>}
-                    <hr className="border-border my-1" />
-                    <form action={signOut}>
-                      <button type="submit" className="w-full text-left px-3 py-2 text-sm text-error hover:bg-muted transition-colors font-medium">Sign Out</button>
-                    </form>
+
+                    <div className="py-1">
+                      <MenuRow
+                        href="/profile"
+                        onClick={() => setDropdownOpen(false)}
+                        icon={<ProfileIcon />}
+                        label="Profile"
+                        hint="Stats & settings"
+                      />
+                      {user.role === "admin" && (
+                        <MenuRow
+                          href="/admin"
+                          onClick={() => setDropdownOpen(false)}
+                          icon={<AdminIcon />}
+                          label="Admin"
+                          hint="Manage site"
+                        />
+                      )}
+                    </div>
+
+                    <div className="border-t border-border bg-muted/40 p-1">
+                      <form action={signOut}>
+                        <MenuRow icon={<SignOutIcon />} label="Sign Out" hint="End session" danger />
+                      </form>
+                    </div>
                   </div>
                 </>
               )}
@@ -95,17 +190,42 @@ export function Navbar() {
           <Link href="/practice" className="block text-sm" onClick={() => setMobileOpen(false)}>Practice</Link>
           <Link href="/challenges" className="block text-sm" onClick={() => setMobileOpen(false)}>Challenges</Link>
           <Link href="/articles" className="block text-sm" onClick={() => setMobileOpen(false)}>Articles</Link>
+          <Link href="/guides" className="block text-sm" onClick={() => setMobileOpen(false)}>Guides</Link>
           {user ? (
             <>
-              <div className="flex items-center gap-2 py-2 border-b border-border">
-                <Avatar src={user.avatarUrl} name={user.name || user.email} size="sm" />
-                <span className="text-sm font-medium truncate">{user.name || user.email}</span>
+              <div className="border border-border bg-card">
+                <div className="bg-primary text-primary-foreground px-3 py-2.5">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] opacity-70">Account</p>
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <Avatar src={user.avatarUrl} name={user.name || user.email} size="sm" />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold">{user.name || "Artist"}</p>
+                      <p className="truncate text-[11px] opacity-75">{user.email}</p>
+                    </div>
+                  </div>
+                </div>
+                <MenuRow
+                  href="/profile"
+                  onClick={() => setMobileOpen(false)}
+                  icon={<ProfileIcon />}
+                  label="Profile"
+                  hint="Stats & settings"
+                />
+                {user.role === "admin" && (
+                  <MenuRow
+                    href="/admin"
+                    onClick={() => setMobileOpen(false)}
+                    icon={<AdminIcon />}
+                    label="Admin"
+                    hint="Manage site"
+                  />
+                )}
+                <div className="border-t border-border bg-muted/40 p-1">
+                  <form action={signOut}>
+                    <MenuRow icon={<SignOutIcon />} label="Sign Out" hint="End session" danger />
+                  </form>
+                </div>
               </div>
-              <Link href="/profile" className="block text-sm" onClick={() => setMobileOpen(false)}><span className="mr-1">👤</span> Profile</Link>
-              {user.role === "admin" && <Link href="/admin" className="block text-sm" onClick={() => setMobileOpen(false)}><span className="mr-1">⚙️</span> Admin</Link>}
-              <form action={signOut}>
-                <Button type="submit" variant="ghost" size="sm" className="text-error">Sign Out</Button>
-              </form>
             </>
           ) : <Link href="/login" onClick={() => setMobileOpen(false)}><Button size="sm">Sign In</Button></Link>}
         </div>

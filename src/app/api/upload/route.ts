@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
-import { supabaseAdmin } from "@/lib/supabase/admin"
+import { getSession } from "@/lib/auth-helpers"
+import { uploadToR2, getR2Env } from "@/lib/r2"
 import { prisma } from "@/lib/prisma/db"
 
 export async function POST(request: Request) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  const session = await getSession(request)
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   try {
     const formData = await request.formData()
@@ -14,19 +13,11 @@ export async function POST(request: Request) {
     const categoryId = formData.get("categoryId") as string
     if (!file || !categoryId) return NextResponse.json({ error: "Missing file or category" }, { status: 400 })
 
-    const { data: bucket } = await supabaseAdmin.storage.getBucket("references")
-    if (!bucket) {
-      await supabaseAdmin.storage.createBucket("references", { public: true, fileSizeLimit: 10485760 })
-    }
-
     const ext = file.name.split(".").pop() || "png"
-    const fileName = `references/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`
-    const bytes = await file.arrayBuffer()
-    const { error: uploadError } = await supabaseAdmin.storage.from("references").upload(fileName, bytes, { contentType: file.type })
-    if (uploadError) return NextResponse.json({ error: uploadError.message }, { status: 500 })
-
-    const { data: urlData } = supabaseAdmin.storage.from("references").getPublicUrl(fileName)
-    const url = urlData.publicUrl
+    const fileName = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`
+    const r2Env = getR2Env()
+    const { url, error: uploadError } = await uploadToR2(r2Env, "references", fileName, file, file.type)
+    if (uploadError) return NextResponse.json({ error: uploadError }, { status: 500 })
 
     const image = await prisma.referenceImage.create({
       data: { url, categoryId, isPublished: true },

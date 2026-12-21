@@ -43,7 +43,7 @@ export default function CategoryPage() {
     <div className="min-h-[calc(100vh-4rem)]">
       <LandingEffects />
 
-      <section className="border-b border-border bg-gradient-to-b from-muted/30 to-background">
+      <section className="border-b border-border bg-muted/30">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -59,7 +59,7 @@ export default function CategoryPage() {
             ) : category ? (
               <>
                 <div className="flex items-center gap-4">
-                  <span className="text-5xl">{category.icon || "🎨"}</span>
+                  <span className="text-4xl text-primary">{category.icon || ""}</span>
                   <h1 className="text-4xl sm:text-5xl font-bold">{category.name}</h1>
                 </div>
                 {category.description && (
@@ -109,7 +109,7 @@ export default function CategoryPage() {
                     whileInView={{ opacity: 1, scale: 1 }}
                     viewport={{ once: true, margin: "-50px" }}
                     transition={{ duration: 0.4, delay: i * 0.04 }}
-                    className="aspect-[3/4] rounded-lg overflow-hidden bg-muted border border-border hover:border-primary/40 hover:shadow-lg transition-all duration-300 relative group"
+                    className="aspect-[3/4] rounded-none overflow-hidden bg-muted border border-border hover:border-foreground/30 transition-all duration-300 relative group"
                   >
                     <img src={url} alt="" className="w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300 pointer-events-none" />
@@ -130,7 +130,7 @@ export default function CategoryPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
             onClick={() => setShowModal(false)}
           >
             <motion.div

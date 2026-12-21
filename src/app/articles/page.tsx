@@ -18,25 +18,39 @@ export default function ArticlesPage() {
     <div className="mx-auto max-w-5xl px-4 py-8 space-y-8">
       <LandingEffects />
       <div className="text-center space-y-4">
+        <p className="text-xs font-semibold tracking-[0.2em] uppercase text-primary">Learning</p>
         <h1 className="text-4xl font-bold">Articles</h1>
-        <p className="text-muted-foreground max-w-2xl mx-auto">
+        <p className="text-sm text-muted-foreground border-l-2 border-primary/40 pl-4 mx-auto max-w-xl">
           Tips, tutorials, and insights to improve your drawing practice.
+        </p>
+        <p className="text-sm">
+          <Link href="/guides" className="text-primary hover:underline">
+            Browse sketching guides →
+          </Link>
         </p>
       </div>
 
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-bold">From the blog</h2>
+          <Link href="/guides" className="text-sm text-primary hover:underline">
+            All guides
+          </Link>
+        </div>
+
       {articles.length === 0 ? (
         <Card>
-          <CardContent className="p-12 text-center">
-            <div className="text-5xl mb-4">📝</div>
+          <CardContent className="p-12 text-center space-y-2">
+            <p className="text-xs font-semibold tracking-[0.2em] uppercase text-primary">Empty</p>
             <p className="text-lg font-medium">No Articles Yet</p>
-            <p className="text-sm text-muted-foreground mt-1">Check back soon for new content!</p>
+            <p className="text-sm text-muted-foreground">Check back soon for new content!</p>
           </CardContent>
         </Card>
       ) : (
         <div className="grid sm:grid-cols-2 gap-6">
           {articles.map((article) => (
             <Link key={article.id} href={`/articles/${article.slug}`} className="group">
-              <Card className="overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300 h-full">
+              <Card className="overflow-hidden hover:border-foreground/30 transition-all duration-300 h-full">
                 {article.imageUrl && (
                   <div className="bg-muted overflow-hidden">
                     <img
@@ -66,6 +80,7 @@ export default function ArticlesPage() {
           ))}
         </div>
       )}
+      </div>
     </div>
   )
 }

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" fill="none">
+  <defs>
+    <linearGradient id="m" x1="8" y1="56" x2="56" y2="8" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c5c9a8"/><stop offset="0.55" stop-color="#7d8f5a"/><stop offset="1" stop-color="#3d4a22"/>
+    </linearGradient>
+  </defs>
+  <path d="M46 18c-6-8-18-10-26-4S10 32 16 42s22 12 30 4 8-22 0-28" stroke="url(#m)" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M48 22c-4-6-14-9-21-5" stroke="url(#m)" stroke-width="3" stroke-linecap="round" fill="none" opacity=".45"/>
+  <path d="M44 40l14-14 6 6-14 14-7 1z" fill="url(#m)"/>
+  <path d="M42 47l1-7 6 6z" fill="#0c0d0b"/>
+  <text x="78" y="42" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="700" fill="#141612">Sketch<tspan fill="#4d5d2c">OverFlow</tspan></text>
+</svg>

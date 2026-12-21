@@ -34,7 +34,7 @@ export default function ArticlePage() {
   if (!article) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center space-y-4">
-        <div className="text-5xl">🔍</div>
+        <p className="text-xs font-semibold tracking-[0.2em] uppercase text-primary">404</p>
         <h1 className="text-2xl font-bold">Article Not Found</h1>
         <p className="text-muted-foreground">This article does not exist or has been unpublished.</p>
         <Link href="/articles" className="text-primary hover:underline text-sm">← Back to Articles</Link>
@@ -60,14 +60,14 @@ export default function ArticlePage() {
       </div>
 
       {article.imageUrl && (
-        <div className="bg-muted rounded-xl">
-          <img src={article.imageUrl} alt={article.title} className="w-full h-auto object-contain rounded-xl" />
+        <div className="bg-muted rounded-none">
+          <img src={article.imageUrl} alt={article.title} className="w-full h-auto object-contain rounded-none" />
         </div>
       )}
 
       <Card>
         <CardContent className="p-6 sm:p-8">
-          <div className="prose prose-neutral dark:prose-invert max-w-none whitespace-pre-wrap text-sm leading-relaxed">
+          <div className="prose max-w-none whitespace-pre-wrap text-sm leading-relaxed">
             {article.excerpt && (
               <p className="text-muted-foreground italic mb-6 text-base">{article.excerpt}</p>
             )}

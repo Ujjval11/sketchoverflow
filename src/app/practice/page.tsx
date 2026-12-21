@@ -38,8 +38,8 @@ function PracticeContent() {
   useEffect(() => {
     fetch("/api/categories")
       .then(r => r.json())
-      .then(d => setCategories(d.categories || []))
-      .catch(() => {})
+      .then(d => setCategories((d.categories || []).filter((c: any) => (c.imageCount ?? 0) > 0 || c.available)))
+      .catch(() => setCategories([]))
   }, [])
 
   useEffect(() => {
@@ -174,7 +174,7 @@ function PracticeContent() {
 
   if (step === "category") {
     return (
-      <div className="min-h-screen px-4 py-8 bg-gradient-to-b from-background to-muted/30">
+      <div className="min-h-screen px-4 py-8 bg-background">
         <div className="mx-auto max-w-7xl">
         <h1 className="text-3xl sm:text-4xl font-bold mb-2">Choose a Category</h1>
         <p className="text-muted-foreground mb-8">Pick a subject and start your daily timed practice.</p>
@@ -195,7 +195,7 @@ function PracticeContent() {
         <div className="grid grid-cols-3 gap-4">
           {DIFFICULTY_OPTIONS.map((d) => (
             <button key={d.value} onClick={() => selectDifficulty(d.value)}
-              className={`rounded-xl border p-8 text-center hover:border-primary/50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 ${
+              className={`rounded-none border p-8 text-center hover:border-foreground/30 transition-all duration-300 ${
                 selectedDifficulty === d.value ? "border-primary bg-primary/5" : "border-border bg-card"
               }`}
             >
@@ -223,7 +223,7 @@ function PracticeContent() {
             return TIMER_OPTIONS.filter(t => preset.includes(t.value))
           })().map(t => (
             <button key={t.value} onClick={() => startPractice(t.value)}
-              className="rounded-xl border border-border bg-card p-6 hover:border-primary/50 hover:shadow-lg hover:-translate-y-1 hover:bg-primary/5 transition-all duration-300"
+              className="rounded-none border border-border bg-card p-6 hover:border-foreground/30 hover:bg-primary/5 transition-all duration-300"
             >
               <div className="text-lg font-bold">{t.label}</div>
             </button>
@@ -241,7 +241,7 @@ function PracticeContent() {
           <p className="text-sm text-muted-foreground">{currentIndex + 1} / {images.length}</p>
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" onClick={resetAll}>Exit</Button>
-            <div className="text-2xl font-mono font-bold tabular-nums">{timeLeft}s</div>
+            <div className="text-2xl font-semibold tabular-nums text-primary">{timeLeft}s</div>
             <Button variant="outline" size="sm" onClick={() => setIsPaused(!isPaused)}>
               {isPaused ? "Resume" : "Pause"}
             </Button>
@@ -262,14 +262,19 @@ function PracticeContent() {
   if (step === "complete") {
     return (
       <div className="mx-auto max-w-md px-4 py-16 text-center space-y-6">
-        <div className="text-6xl">🎉</div>
+        <div className="text-6xl text-primary" aria-hidden>
+          <svg viewBox="0 0 64 64" className="w-16 h-16 mx-auto" fill="none">
+            <path d="M46 18c-6-8-18-10-26-4S10 32 16 42s22 12 30 4 8-22 0-28" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+            <path d="M44 40l14-14 6 6-14 14-7 1z" fill="currentColor" />
+          </svg>
+        </div>
         <h2 className="text-3xl font-bold">Session Complete!</h2>
         <div className="grid grid-cols-2 gap-4">
-          <div className="rounded-xl bg-card border border-border p-4">
+          <div className="rounded-none bg-card border border-border p-4">
             <div className="text-2xl font-bold">{sessionStats.completed}</div>
             <div className="text-sm text-muted-foreground">Completed</div>
           </div>
-          <div className="rounded-xl bg-card border border-border p-4">
+          <div className="rounded-none bg-card border border-border p-4">
             <div className="text-2xl font-bold">{sessionStats.skipped}</div>
             <div className="text-sm text-muted-foreground">Skipped</div>
           </div>

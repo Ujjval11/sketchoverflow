@@ -61,7 +61,7 @@ export function ProximityGrid({ items, className = "" }: ProximityGridProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
             onClick={() => setComingSoon(null)}
           >
             <motion.div
@@ -70,7 +70,7 @@ export function ProximityGrid({ items, className = "" }: ProximityGridProps) {
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
               onClick={(e) => e.stopPropagation()}
-              className="max-w-md w-full rounded-xl border border-border bg-card p-8 text-center space-y-4 shadow-2xl"
+              className="max-w-md w-full rounded-none border border-border bg-card p-8 text-center space-y-4"
             >
               <div className="text-6xl">🚧</div>
               <h3 className="text-2xl font-bold">Coming Soon</h3>
@@ -86,14 +86,14 @@ export function ProximityGrid({ items, className = "" }: ProximityGridProps) {
                 <Link href="/#categories">
                   <button
                     onClick={() => setComingSoon(null)}
-                    className="inline-flex items-center justify-center font-medium rounded-lg transition-all duration-200 bg-primary text-white hover:bg-primary/90 hover:scale-[1.03] active:scale-[0.97] h-10 px-4 text-sm"
+                    className="inline-flex items-center justify-center font-medium rounded-none transition-all duration-200 bg-primary text-primary-foreground hover:bg-primary/90   h-10 px-4 text-sm"
                   >
                     Browse Available
                   </button>
                 </Link>
                 <button
                   onClick={() => setComingSoon(null)}
-                  className="inline-flex items-center justify-center font-medium rounded-lg transition-all duration-200 border border-border bg-transparent hover:bg-muted hover:scale-[1.03] active:scale-[0.97] h-10 px-4 text-sm"
+                  className="inline-flex items-center justify-center font-medium rounded-none transition-all duration-200 border border-border bg-transparent hover:bg-muted   h-10 px-4 text-sm"
                 >
                   Close
                 </button>
@@ -160,7 +160,7 @@ function ProximityCard({
 
   const inner = (
     <motion.div style={{ scale: scaleMV, y: liftMV }} className="origin-center">
-      <div className="block relative overflow-hidden rounded-xl border border-border bg-card p-5 sm:p-6 hover:border-primary/60 transition-colors duration-200">
+      <div className="block relative overflow-hidden rounded-none border border-border bg-card p-5 sm:p-6 hover:border-primary/60 transition-colors duration-200">
         <div className="flex flex-col items-start gap-3">
           <div className="text-4xl sm:text-5xl transition-transform duration-200 group-hover:rotate-12">
             {item.icon}
@@ -169,7 +169,7 @@ function ProximityCard({
             <div className="flex items-center justify-between gap-2">
               <p className="font-semibold text-sm sm:text-base leading-tight">{item.name}</p>
               {item.available === false && (
-                <span className="text-[10px] uppercase tracking-wider rounded-full bg-muted px-2 py-0.5 text-muted-foreground border border-border">
+                <span className="text-[10px] uppercase tracking-wider rounded-none bg-muted px-2 py-0.5 text-muted-foreground border border-border">
                   Soon
                 </span>
               )}

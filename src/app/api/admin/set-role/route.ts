@@ -1,18 +1,9 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
+import { checkAdmin } from "@/lib/auth-helpers"
 import { prisma } from "@/lib/prisma/db"
 
-async function checkAdmin() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return null
-  const db = await prisma.user.findUnique({ where: { id: user.id }, select: { role: true } })
-  if (!db || db.role !== "admin") return null
-  return user
-}
-
 export async function POST(request: Request) {
-  const admin = await checkAdmin()
+  const admin = await checkAdmin(request)
   if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 })
 
   try {

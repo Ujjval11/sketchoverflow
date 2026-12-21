@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import Link from "next/link"
-import { resetPassword } from "@/lib/supabase/actions"
+import { resetPassword } from "@/lib/auth-actions"
 import { useState } from "react"
 
 export default function ForgotPasswordPage() {
@@ -41,7 +41,7 @@ export default function ForgotPasswordPage() {
           <p className="text-sm text-muted-foreground mt-1">Enter your email to receive a reset link</p>
         </CardHeader>
         <CardContent className="space-y-4">
-          {error && <p className="text-sm text-error bg-error/5 rounded-lg p-3">{error}</p>}
+          {error && <p className="text-sm text-error bg-error/5 rounded-none p-3">{error}</p>}
           <form action={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>

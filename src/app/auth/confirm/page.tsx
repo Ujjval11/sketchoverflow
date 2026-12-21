@@ -1,7 +1,6 @@
 "use client"
 
-import { createClient } from "@/lib/supabase/client"
-import { provisionUser } from "@/lib/supabase/actions"
+import { provisionUser } from "@/lib/auth-actions"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 
@@ -10,28 +9,8 @@ export default function ConfirmPage() {
   const [errorMsg, setErrorMsg] = useState("")
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.hash.substring(1))
-    const accessToken = params.get("access_token")
-    const refreshToken = params.get("refresh_token")
-
-    if (!accessToken || !refreshToken) {
-      setStatus("error")
-      setErrorMsg("Invalid or missing confirmation link.")
-      return
-    }
-
     ;(async () => {
       try {
-        const supabase = createClient()
-        const { error } = await supabase.auth.setSession({
-          access_token: accessToken,
-          refresh_token: refreshToken,
-        })
-        if (error) {
-          setStatus("error")
-          setErrorMsg(error.message)
-          return
-        }
         await provisionUser()
         setStatus("success")
         setTimeout(() => { window.location.href = "/" }, 2000)

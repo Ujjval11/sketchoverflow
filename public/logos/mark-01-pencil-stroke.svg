@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="g" x1="8" y1="56" x2="56" y2="8" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fbbf24"/><stop offset=".5" stop-color="#f97316"/><stop offset="1" stop-color="#e11d48"/>
+    </linearGradient>
+  </defs>
+  <!-- pencil body -->
+  <path d="M40 8l16 16-4 4-8 1-9 9-4-4 1-9 1-8z" fill="url(#g)"/>
+  <path d="M36 32l-4 12 12-4" fill="#4a453f"/>
+  <path d="M36.5 34.5l-2.5 7.5 7.5-2.5" fill="#2e2b28"/>
+  <!-- ferrule band -->
+  <path d="M44 16l4 4" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".85"/>
+  <!-- sketched line being drawn -->
+  <path d="M8 50c6 0 6-8 12-8s6 8 12 8" stroke="url(#g)" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

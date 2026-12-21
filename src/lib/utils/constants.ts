@@ -1,5 +1,6 @@
 export const SITE_NAME = "SketchOverFlow"
-export const SITE_DESCRIPTION = "Practice Every Day. Draw Like a Professional."
+export const SITE_DESCRIPTION =
+  "Sketching and drawing practice for artists — human anatomy, pencil sketch, object sketching, and figure references, every day."
 export const SITE_URL = "https://sketchoverflow.com"
 
 export const DIFFICULTY_OPTIONS = [

@@ -1,30 +1,36 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
+import { getSession } from "@/lib/auth-helpers"
 import { prisma } from "@/lib/prisma/db"
 import { getXPProgress } from "@/lib/utils/constants"
 
-export async function GET() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+export async function GET(request: Request) {
+  const session = await getSession(request)
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   try {
-    const [dbUser, allUserSessions, drawingsCount, uaRaw, allRefs, allCats] = await Promise.all([
+    const [dbUser, allUserSessions, drawingsCount, uaRaw, allCats] = await Promise.all([
       prisma.user.findUnique({
-        where: { id: user.id },
+        where: { id: session.userId },
         select: { xp: true, level: true, streak: true, coins: true, name: true, email: true, avatarUrl: true, createdAt: true },
       }),
       prisma.practiceSession.findMany({
-        where: { userId: user.id },
+        where: { userId: session.userId },
         orderBy: { completedAt: "desc" },
       }),
-      prisma.drawingSubmission.count({ where: { userId: user.id } }),
-      prisma.userAchievement.findMany({ where: { userId: user.id } }),
-      prisma.referenceImage.findMany(),
-      prisma.category.findMany(),
+      prisma.drawingSubmission.count({ where: { userId: session.userId } }),
+      prisma.userAchievement.findMany({ where: { userId: session.userId } }),
+      prisma.category.findMany({ select: { id: true, name: true } }),
     ])
 
     if (!dbUser) return NextResponse.json({ error: "User not found" }, { status: 404 })
+
+    const refIds = [...new Set(allUserSessions.map((s: any) => s.referenceId).filter(Boolean))]
+    const allRefs = refIds.length
+      ? await prisma.referenceImage.findMany({
+          where: { id: { in: refIds } },
+          select: { id: true, categoryId: true, difficulty: true },
+        })
+      : []
 
     const refMap = new Map(allRefs.map((r: any) => [r.id, r]))
     const catMap = new Map(allCats.map((c: any) => [c.id, c.name]))
@@ -62,10 +68,24 @@ export async function GET() {
     const difficultyLabels: Record<string, string> = { BEGINNER: "Starter", INTERMEDIATE: "Intermediate", ADVANCED: "Pro" }
     const difficultyColors: Record<string, string> = { BEGINNER: "bg-green-500", INTERMEDIATE: "bg-amber-500", ADVANCED: "bg-red-500" }
 
-    const achievements = (await Promise.all(uaRaw.map(async (ua: any) => {
-      const ach = await prisma.achievement.findUnique({ where: { id: ua.achievementId } })
-      return ach ? { id: ach.id, name: ach.name, description: ach.description, icon: ach.icon, unlockedAt: ua.unlockedAt } : null
-    }))).filter(Boolean)
+    const achievementIds = uaRaw.map((ua: any) => ua.achievementId).filter(Boolean)
+    const achievements = achievementIds.length
+      ? (
+          await prisma.achievement.findMany({
+            where: { id: { in: achievementIds } },
+            select: { id: true, name: true, description: true, icon: true },
+          })
+        ).map((ach) => {
+          const ua = uaRaw.find((x: any) => x.achievementId === ach.id)
+          return {
+            id: ach.id,
+            name: ach.name,
+            description: ach.description,
+            icon: ach.icon,
+            unlockedAt: ua?.unlockedAt,
+          }
+        })
+      : []
 
     return NextResponse.json({
       user: { name: dbUser.name, email: dbUser.email, avatarUrl: dbUser.avatarUrl, joinedAt: dbUser.createdAt },

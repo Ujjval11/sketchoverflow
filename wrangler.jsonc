@@ -1,0 +1,52 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"main": ".open-next/worker.js",
+	"name": "sketchoverflow",
+	"compatibility_date": "2026-09-21",
+	"compatibility_flags": [
+		"nodejs_compat",
+		"global_fetch_strictly_public"
+	],
+	"routes": [
+		{
+			"pattern": "sketchoverflow.com/*",
+			"zone_name": "sketchoverflow.com"
+		},
+		{
+			"pattern": "www.sketchoverflow.com/*",
+			"zone_name": "sketchoverflow.com"
+		}
+	],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"services": [
+		{
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "sketchoverflow"
+		}
+	],
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "sketchoverflow-db",
+			"database_id": "c5b48b6b-25e8-40d2-94d6-a4c2c7c39bb0"
+		}
+	],
+	"kv_namespaces": [
+		{
+			"binding": "SESSIONS",
+			"id": "78eaeaadc2a448e48df652dbf025d74b"
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "IMAGES",
+			"bucket_name": "sketchoverflow-images"
+		}
+	],
+	"vars": {
+		"BETTER_AUTH_URL": "https://sketchoverflow.com"
+	}
+}

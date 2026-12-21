@@ -1,20 +1,54 @@
 "use client"
 
-import { Suspense } from "react"
+import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import Link from "next/link"
-import { signInWithEmail, signInWithGoogle } from "@/lib/supabase/actions"
-import { useState } from "react"
+import { signInWithEmail } from "@/lib/auth-actions"
+
+const OAUTH_ERRORS: Record<string, string> = {
+  account_not_linked:
+    "This Google email is already registered. Sign in with Google again, or use your email and password.",
+  state_mismatch:
+    "Sign-in session expired or was interrupted. Please try again.",
+  invalid_code:
+    "Google sign-in failed (invalid code). Please try again.",
+  no_code: "Google sign-in was cancelled or incomplete. Please try again.",
+  email_not_found:
+    "Your Google account did not return an email address. Check your Google account settings.",
+  email_not_verified: "Please verify your Google email, then try again.",
+  unable_to_get_user_info: "Could not read your Google profile. Please try again.",
+  unable_to_create_user: "Could not create your account. Please try again.",
+  unable_to_link_account: "Could not link your Google account. Try email login or contact support.",
+  email_does_not_match: "Google email does not match your existing account.",
+  signup_disabled: "Sign-ups are currently disabled.",
+  internal_server_error: "Something went wrong signing you in. Please try again.",
+  provider_not_found: "Google sign-in is not available right now.",
+  oauth_provider_not_found: "Google sign-in is not available right now.",
+}
+
+function friendlyOAuthError(code: string): string {
+  return (
+    OAUTH_ERRORS[code] ||
+    `Sign-in failed (${code}). Please try again or use email login.`
+  )
+}
 
 function LoginForm() {
   const searchParams = useSearchParams()
   const redirect = searchParams.get("redirect") || ""
-  const [error, setError] = useState("")
+  const oauthError = searchParams.get("error") || ""
+  const [error, setError] = useState(() =>
+    oauthError ? friendlyOAuthError(oauthError) : ""
+  )
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (oauthError) setError(friendlyOAuthError(oauthError))
+  }, [oauthError])
 
   async function handleEmail(form: FormData) {
     setError("")
@@ -29,6 +63,29 @@ function LoginForm() {
     }
   }
 
+  async function handleGoogle() {
+    setLoading(true)
+    setError("")
+    try {
+      const res = await fetch("/api/auth/sign-in/social", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ provider: "google", callbackURL: redirect || "/" }),
+      })
+      const data = await res.json()
+      if (data.url) {
+        window.location.href = data.url
+      } else {
+        setError("Failed to initiate Google sign-in")
+        setLoading(false)
+      }
+    } catch {
+      setError("Failed to connect to Google")
+      setLoading(false)
+    }
+  }
+
   return (
     <Card className="w-full max-w-md">
       <CardHeader className="text-center">
@@ -36,7 +93,7 @@ function LoginForm() {
         <p className="text-sm text-muted-foreground mt-1">Welcome back to SketchOverFlow</p>
       </CardHeader>
       <CardContent className="space-y-4">
-        {error && <p className="text-sm text-error bg-error/5 rounded-lg p-3">{error}</p>}
+        {error && <p className="text-sm text-error bg-error/5 rounded-none p-3">{error}</p>}
         <form action={handleEmail} className="space-y-4">
           <input type="hidden" name="redirect" value={redirect} />
           <div className="space-y-2">
@@ -57,10 +114,9 @@ function LoginForm() {
           <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-muted-foreground">Or continue with</span></div>
         </div>
 
-        <form action={signInWithGoogle}>
-          <input type="hidden" name="redirect" value={redirect} />
-          <Button type="submit" variant="outline" className="w-full" disabled={loading}>Google</Button>
-        </form>
+        <Button type="button" variant="outline" className="w-full" disabled={loading} onClick={handleGoogle}>
+          {loading ? "Connecting to Google..." : "Continue with Google"}
+        </Button>
 
         <p className="text-center text-sm text-muted-foreground">
           Don&apos;t have an account? <Link href="/register" className="text-primary hover:underline">Sign up</Link>
