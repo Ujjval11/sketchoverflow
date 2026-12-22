@@ -47,6 +47,7 @@
 		}
 	],
 	"vars": {
-		"BETTER_AUTH_URL": "https://sketchoverflow.com"
+		"BETTER_AUTH_URL": "https://sketchoverflow.com",
+		"NEXT_PUBLIC_GA_MEASUREMENT_ID": "G-8M7339KTBD"
 	}
 }
