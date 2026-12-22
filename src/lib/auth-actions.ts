@@ -7,6 +7,8 @@ import { prisma } from "@/lib/prisma/db"
 import { getAuth } from "@/lib/auth"
 import { uploadToR2, getR2Env } from "@/lib/r2"
 import { sendEmail } from "@/lib/email/resend"
+import { sanitizeRedirect } from "@/lib/utils/redirect"
+import { SITE_URL } from "@/lib/utils/constants"
 
 async function getSessionUser() {
   try {
@@ -24,7 +26,7 @@ export async function signInWithEmail(formData: FormData) {
   try {
     const email = formData.get("email") as string
     const password = formData.get("password") as string
-    const redirectTo = (formData.get("redirect") as string) || "/"
+    const redirectTo = sanitizeRedirect(formData.get("redirect") as string, "/")
 
     if (!email || !password) return { error: "Email and password are required." }
 
@@ -73,7 +75,7 @@ export async function signInWithEmail(formData: FormData) {
 }
 
 export async function signInWithGoogle(formData: FormData) {
-  const redirectTo = (formData.get("redirect") as string) || "/"
+  const redirectTo = sanitizeRedirect(formData.get("redirect") as string, "/")
   const auth = await getAuth()
   const result = await auth.api.signInSocial({
     body: { provider: "google", callbackURL: redirectTo },
@@ -88,34 +90,58 @@ export async function signUp(formData: FormData) {
     const email = formData.get("email") as string
     const password = formData.get("password") as string
     const name = formData.get("name") as string
+    const redirectTo = sanitizeRedirect(formData.get("redirect") as string, "/practice")
 
     if (!email || !password || !name) return { error: "Name, email and password are required." }
     if (password.length < 6) return { error: "Password must be at least 6 characters." }
 
     const auth = await getAuth()
+    const requestHeaders = await headers()
     const result = await auth.api.signUpEmail({
-      body: { email, password, name },
-      headers: await headers(),
+      body: { email, password, name, callbackURL: redirectTo },
+      headers: requestHeaders,
     })
 
-    const userId = result?.user?.id
-    if (userId) {
-      const now = new Date().toISOString()
-      await prisma.user.upsert({
-        where: { id: userId },
-        update: { lastLogin: now },
-        create: { id: userId, email, name, createdAt: now, updatedAt: now, lastLogin: now },
-      })
-      await prisma.profile.upsert({
-        where: { userId },
-        update: { updatedAt: now },
-        create: { userId, updatedAt: now },
+    // Better Auth signs new users in automatically (email verification is not
+    // required) and nextCookies() forwards the session cookie. Fall back to an
+    // explicit sign-in only if no session token was issued.
+    if (!result?.token) {
+      await auth.api.signInEmail({
+        body: { email, password },
+        headers: requestHeaders,
       })
     }
 
-    return { success: true, email }
+    const userId = result?.user?.id
+    if (userId) {
+      try {
+        const now = new Date().toISOString()
+        await prisma.user.upsert({
+          where: { id: userId },
+          update: { lastLogin: now },
+          create: { id: userId, email, name, createdAt: now, updatedAt: now, lastLogin: now },
+        })
+        await prisma.profile.upsert({
+          where: { userId },
+          update: { updatedAt: now },
+          create: { userId, updatedAt: now },
+        })
+      } catch {
+        // Profile sync is non-fatal — Better Auth hooks already provision it.
+      }
+    }
+
+    revalidatePath("/", "layout")
+    return { success: true, email, redirectTo }
   } catch (e: any) {
-    return { error: e.message || "Failed to create account." }
+    const msg = String(e?.message || "")
+    if (/already exists|user_already_exists|use another email/i.test(msg)) {
+      return {
+        error:
+          "An account with this email already exists. Sign in instead, or use Continue with Google.",
+      }
+    }
+    return { error: msg || "Failed to create account." }
   }
 }
 
@@ -158,14 +184,42 @@ export async function signOut() {
 export async function resetPassword(formData: FormData) {
   try {
     const email = formData.get("email") as string
+    if (!email) return { error: "Email is required." }
     const auth = await getAuth()
     await auth.api.requestPasswordReset({
-      body: { email, redirectTo: "https://sketchoverflow.com/reset-password" },
+      body: { email, redirectTo: `${SITE_URL}/reset-password` },
       headers: await headers(),
     })
     return { success: true }
   } catch (e: any) {
     return { error: e.message || "Failed to send reset email." }
+  }
+}
+
+export async function resetPasswordWithToken(formData: FormData) {
+  try {
+    const token = formData.get("token") as string
+    const password = formData.get("password") as string
+    const confirmPassword = formData.get("confirmPassword") as string
+
+    if (!token) return { error: "This reset link is invalid or has expired. Request a new one." }
+    if (!password || password.length < 6) {
+      return { error: "Password must be at least 6 characters." }
+    }
+    if (password !== confirmPassword) return { error: "Passwords do not match." }
+
+    const auth = await getAuth()
+    await auth.api.resetPassword({
+      body: { token, newPassword: password },
+      headers: await headers(),
+    })
+    return { success: true }
+  } catch (e: any) {
+    const message = String(e?.message || "")
+    if (/invalid token|expired|invalid_token/i.test(message)) {
+      return { error: "This reset link is invalid or has expired. Request a new one." }
+    }
+    return { error: message || "Failed to reset password." }
   }
 }
 

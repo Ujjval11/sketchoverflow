@@ -1,14 +1,14 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { GUIDES } from "@/lib/seo/guides"
-import { SITE_NAME } from "@/lib/utils/constants"
+import { buildPageMetadata } from "@/lib/seo/metadata"
 
-export const metadata: Metadata = {
-  title: "Sketching Guides",
-    description:
-      "Guides on pencil sketch practice, human anatomy drawing, object sketching, gesture drawing, and timed drawing exercises.",
-  alternates: { canonical: "/guides" },
-}
+export const metadata: Metadata = buildPageMetadata({
+  title: "Drawing Practice Guides & Sketching Tips",
+  description:
+    "Free sketching guides for pencil sketch practice, human anatomy drawing, gesture, perspective, and timed drawing exercises — with routines you can start today.",
+  path: "/guides",
+})
 
 export default function GuidesPage() {
   return (
@@ -55,12 +55,23 @@ export default function GuidesPage() {
           Theory sticks when you put it on the page. Run a timed session after
           any guide.
         </p>
-        <Link
-          href="/practice"
-          className="inline-flex items-center justify-center rounded-none border border-foreground bg-foreground text-background px-5 py-2.5 text-sm font-medium hover:bg-foreground/90 transition-colors"
-        >
-          Start practice · {SITE_NAME}
-        </Link>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link
+            href="/practice"
+            className="inline-flex items-center justify-center rounded-none border border-foreground bg-foreground text-background px-5 py-2.5 text-sm font-medium hover:bg-foreground/90 transition-colors"
+          >
+            Start timed practice
+          </Link>
+          <Link
+            href="/register?redirect=/practice"
+            className="inline-flex items-center justify-center rounded-none border border-border bg-card px-5 py-2.5 text-sm font-medium hover:border-foreground/30 transition-colors"
+          >
+            Create free account
+          </Link>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          A free account saves your sessions, streaks, and XP — sign up with Google in one tap.
+        </p>
       </div>
     </div>
   )

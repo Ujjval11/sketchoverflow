@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Hero } from "@/components/landing/hero"
+import { FinalCta } from "@/components/landing/final-cta"
 import { ArticlesSection } from "@/components/landing/articles-section"
 import { Marquee } from "@/components/landing/marquee"
 import { Counter } from "@/components/landing/counter"
@@ -220,6 +221,8 @@ export function HomeClient() {
           </div>
         </div>
       </section>
+
+      <FinalCta />
     </div>
   )
 }

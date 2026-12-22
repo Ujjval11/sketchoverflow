@@ -4,6 +4,8 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
 import { useEffect, useRef, useState } from "react"
+import { useAuth } from "@/components/auth/auth-provider"
+import { startGoogleSignIn } from "@/lib/auth-client"
 
 function shuffle<T>(arr: T[]): void {
   for (let i = arr.length - 1; i > 0; i--) {
@@ -48,8 +50,25 @@ function ScrambleHeading({ text, className = "" }: { text: string; className?: s
 }
 
 export function Hero() {
+  const { user, loading: authLoading } = useAuth()
   const [images, setImages] = useState<string[]>([])
   const [showIdx, setShowIdx] = useState(0)
+  const [googleLoading, setGoogleLoading] = useState(false)
+  const [authError, setAuthError] = useState("")
+
+  async function handleGoogle() {
+    setAuthError("")
+    setGoogleLoading(true)
+    try {
+      await startGoogleSignIn({
+        redirect: "/practice",
+        defaultRedirect: "/practice",
+      })
+    } catch (e: any) {
+      setAuthError(e?.message || "Could not start Google sign-in. Please try again.")
+      setGoogleLoading(false)
+    }
+  }
 
   useEffect(() => {
     fetch("/api/showcase")
@@ -94,20 +113,60 @@ export function Hero() {
                 Improve your observation, anatomy, gesture, perspective, and creativity using thousands of timed references for sketching and drawing.
               </p>
             </div>
-            <div className="flex flex-wrap gap-4">
-              <Button size="lg" className="text-base">
-                <Link href="/practice" className="flex items-center">
-                  Start Practicing
-                  <svg className="ml-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                  </svg>
-                </Link>
-              </Button>
-              <Button variant="outline" size="lg" className="text-base">
-                <Link href="/challenges" className="flex items-center">
-                  Take Challenge
-                </Link>
-              </Button>
+            <div className="space-y-3">
+              <div className="flex flex-wrap gap-4">
+                <Button size="lg" className="text-base">
+                  <Link href="/practice" className="flex items-center">
+                    Start Practicing
+                    <svg className="ml-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                  </Link>
+                </Button>
+                {!authLoading && !user && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="lg"
+                    className="text-base"
+                    disabled={googleLoading}
+                    onClick={handleGoogle}
+                  >
+                    {googleLoading ? "Connecting to Google..." : "Start free with Google"}
+                  </Button>
+                )}
+                {!authLoading && user && (
+                  <Button variant="outline" size="lg" className="text-base">
+                    <Link href="/challenges" className="flex items-center">
+                      Take Challenge
+                    </Link>
+                  </Button>
+                )}
+              </div>
+              <p className="text-sm text-muted-foreground max-w-lg">
+                {!authLoading && !user ? (
+                  <>
+                    Free forever · One tap to save sessions, streaks, and XP.{" "}
+                    <Link href="/register?redirect=/practice" className="text-primary hover:underline">
+                      Sign up with email
+                    </Link>{" "}
+                    or{" "}
+                    <Link href="/challenges" className="hover:underline">
+                      take a challenge
+                    </Link>
+                    .
+                  </>
+                ) : !authLoading && user ? (
+                  <>
+                    Welcome back{user.name ? `, ${user.name.split(" ")[0]}` : ""}! Your progress is saved —{" "}
+                    <Link href="/profile" className="text-primary hover:underline">
+                      view your profile
+                    </Link>
+                    .
+                  </>
+                ) : null}
+              </p>
+              {authError && <p className="text-xs text-error">{authError}</p>}
             </div>
           </motion.div>
 

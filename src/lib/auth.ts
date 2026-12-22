@@ -7,6 +7,7 @@ import { nextCookies } from "better-auth/next-js"
 import { getCloudflareContext } from "@opennextjs/cloudflare"
 import { getDB } from "@/lib/prisma/db"
 import { createResilientAuthDatabase, createSecondaryStorage } from "@/lib/auth-kv-fallback"
+import { sendEmail } from "@/lib/email/resend"
 
 function getD1() {
   const ctx = getCloudflareContext()
@@ -74,6 +75,27 @@ export async function createAuth() {
     },
     emailAndPassword: {
       enabled: true,
+      minPasswordLength: 6,
+      resetPasswordTokenExpiresIn: 60 * 60,
+      sendResetPassword: async ({ user, url }) => {
+        const result = await sendEmail(
+          user.email,
+          "Reset your SketchOverFlow password",
+          `<div style="font-family:Georgia,'Times New Roman',serif;max-width:560px;margin:0 auto;padding:32px;color:#0c0d0b;line-height:1.6">
+            <h1 style="font-size:24px;margin:0 0 16px">Reset your SketchOverFlow password</h1>
+            <p>We received a request to reset the password for your SketchOverFlow account.</p>
+            <p style="margin:24px 0">
+              <a href="${url}" style="display:inline-block;background:#0c0d0b;color:#faf9f7;padding:12px 22px;text-decoration:none;font-weight:600">Reset password</a>
+            </p>
+            <p style="font-size:13px;color:#555">Or paste this link into your browser:<br><a href="${url}" style="color:#4c5c24;word-break:break-all">${url}</a></p>
+            <p style="font-size:13px;color:#555">This link expires in 1 hour. If you did not request a password reset, you can safely ignore this email.</p>
+          </div>`
+        )
+        if (!result.success) {
+          console.error("[auth] Failed to send reset email:", result.error)
+          throw new Error(result.error || "Failed to send password reset email")
+        }
+      },
     },
     socialProviders: {
       google: {

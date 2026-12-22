@@ -23,14 +23,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { canonical: `/guides/${guide.slug}` },
     openGraph: {
       type: "article",
-      title: guide.title,
+      siteName: SITE_NAME,
+      title: `${guide.title} · ${SITE_NAME}`,
       description: guide.description,
       url: `${SITE_URL}/guides/${guide.slug}`,
+      locale: "en_US",
+      images: [
+        {
+          url: "/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: `${guide.title} · ${SITE_NAME}`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
-      title: guide.title,
+      title: `${guide.title} · ${SITE_NAME}`,
       description: guide.description,
+      images: ["/opengraph-image"],
     },
   }
 }
@@ -40,14 +51,47 @@ export default async function GuidePage({ params }: Props) {
   const guide = getGuide(slug)
   if (!guide) notFound()
 
+  const guideUrl = `${SITE_URL}/guides/${guide.slug}`
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Article",
-    headline: guide.title,
-    description: guide.description,
-    mainEntityOfPage: `${SITE_URL}/guides/${guide.slug}`,
-    author: { "@type": "Organization", name: SITE_NAME },
-    publisher: { "@type": "Organization", name: SITE_NAME },
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": `${guideUrl}#article`,
+        headline: guide.title,
+        description: guide.description,
+        inLanguage: "en",
+        url: guideUrl,
+        mainEntityOfPage: guideUrl,
+        image: [`${SITE_URL}/opengraph-image`],
+        articleSection: guide.eyebrow,
+        keywords: guide.keywords.join(", "),
+        dateModified: "2026-12-21",
+        author: {
+          "@type": "Organization",
+          name: SITE_NAME,
+          url: SITE_URL,
+        },
+        publisher: {
+          "@type": "Organization",
+          name: SITE_NAME,
+          url: SITE_URL,
+          logo: {
+            "@type": "ImageObject",
+            url: `${SITE_URL}/icon.svg`,
+          },
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${guideUrl}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Guides", item: `${SITE_URL}/guides` },
+          { "@type": "ListItem", position: 3, name: guide.title, item: guideUrl },
+        ],
+      },
+    ],
   }
 
   const sectionId = (heading: string) =>
@@ -63,14 +107,22 @@ export default async function GuidePage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <nav className="text-sm text-muted-foreground" aria-label="Breadcrumb">
+      <nav className="text-sm text-muted-foreground flex flex-wrap items-center" aria-label="Breadcrumb">
+        <Link href="/" className="hover:text-foreground transition-colors">
+          Home
+        </Link>
+        <span aria-hidden="true" className="mx-2">
+          /
+        </span>
         <Link href="/guides" className="hover:text-foreground transition-colors">
           Guides
         </Link>
         <span aria-hidden="true" className="mx-2">
           /
         </span>
-        <span className="text-foreground">{guide.eyebrow}</span>
+        <span className="text-foreground" aria-current="page">
+          {guide.eyebrow}
+        </span>
       </nav>
 
       <header className="space-y-3">
@@ -145,12 +197,21 @@ export default async function GuidePage({ params }: Props) {
             Start timed practice
           </Link>
           <Link
+            href="/register?redirect=/practice"
+            className="inline-flex items-center justify-center rounded-none border border-border bg-card px-4 py-2 text-sm font-medium hover:border-foreground/30 transition-colors"
+          >
+            Create free account
+          </Link>
+          <Link
             href="/guides"
             className="inline-flex items-center justify-center rounded-none border border-border bg-card px-4 py-2 text-sm font-medium hover:border-foreground/30 transition-colors"
           >
             All guides
           </Link>
         </div>
+        <p className="text-xs text-muted-foreground">
+          A free account saves your sessions, streaks, and XP — sign up with Google in one tap.
+        </p>
       </section>
 
       <section className="space-y-4">

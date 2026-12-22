@@ -1,89 +1,124 @@
 "use client"
 
+import { Suspense, useState } from "react"
+import { useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import Link from "next/link"
 import { signUp } from "@/lib/auth-actions"
-import { useState } from "react"
+import { startGoogleSignIn } from "@/lib/auth-client"
+import { sanitizeRedirect, withRedirect } from "@/lib/utils/redirect"
+import { trackEvent } from "@/lib/analytics"
 
-export default function RegisterPage() {
+function RegisterForm() {
+  const searchParams = useSearchParams()
+  const redirectParam = searchParams.get("redirect") || ""
+  const defaultAfter = sanitizeRedirect(redirectParam, "/practice")
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
-  const [success, setSuccess] = useState(false)
-  const [successEmail, setSuccessEmail] = useState("")
+  const [googleLoading, setGoogleLoading] = useState(false)
 
   async function handleSubmit(form: FormData) {
     setError("")
     setLoading(true)
+    form.set("redirect", defaultAfter)
     const res = await signUp(form)
-    setLoading(false)
     if (res?.error) {
       setError(res.error)
+      setLoading(false)
     } else if (res?.success) {
-      setSuccessEmail(res.email || "")
-      setSuccess(true)
+      trackEvent("sign_up", { method: "email" })
+      window.location.href = res.redirectTo || defaultAfter
     }
   }
 
-  if (success) {
-    return (
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-8">
-        <Card className="w-full max-w-md">
-          <CardContent className="pt-8 text-center space-y-4">
-            <div className="text-5xl">📧</div>
-            <h2 className="text-2xl font-bold">Check Your Email</h2>
-            <p className="text-muted-foreground">
-              We sent a verification link to <strong>{successEmail}</strong>
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Click the link in the email to activate your account, then sign in.
-            </p>
-            <div className="pt-4 space-y-2">
-              <p className="text-xs text-muted-foreground">
-                Didn&apos;t get the email? Check your spam folder or{" "}
-                <Link href="/register" className="text-primary hover:underline">try again</Link>
-              </p>
-              <Link href="/login" className="text-sm text-primary hover:underline block pt-2">Sign in</Link>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    )
+  async function handleGoogle() {
+    setError("")
+    setGoogleLoading(true)
+    try {
+      await startGoogleSignIn({
+        redirect: redirectParam,
+        defaultRedirect: "/practice",
+      })
+    } catch (e: any) {
+      setError(e?.message || "Could not start Google sign-up. Please try again.")
+      setGoogleLoading(false)
+    }
   }
+
+  const busy = loading || googleLoading
 
   return (
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-8">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle>Create Account</CardTitle>
-          <p className="text-sm text-muted-foreground mt-1">Start your drawing journey</p>
+          <CardTitle>Create Free Account</CardTitle>
+          <p className="text-sm text-muted-foreground mt-1">
+            Save sessions, track streaks, and earn XP as you practice
+          </p>
         </CardHeader>
-        <CardContent>
-          {error && <p className="text-sm text-error bg-error/5 rounded-none p-3 mb-4">{error}</p>}
+        <CardContent className="space-y-4">
+          {error && <p className="text-sm text-error bg-error/5 rounded-none p-3">{error}</p>}
+
+          <Button
+            type="button"
+            className="w-full h-11"
+            disabled={busy}
+            onClick={handleGoogle}
+          >
+            {googleLoading ? "Connecting to Google..." : "Continue with Google"}
+          </Button>
+          <p className="text-center text-xs text-muted-foreground -mt-2">
+            Fastest sign-up — no password needed
+          </p>
+
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-border" /></div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-card px-2 text-muted-foreground">Or sign up with email</span>
+            </div>
+          </div>
+
           <form action={handleSubmit} className="space-y-4">
+            <input type="hidden" name="redirect" value={defaultAfter} />
             <div className="space-y-2">
               <Label htmlFor="name">Name</Label>
-              <Input id="name" name="name" placeholder="Your name" required disabled={loading} />
+              <Input id="name" name="name" placeholder="Your name" autoComplete="name" required disabled={busy} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" type="email" placeholder="you@example.com" required disabled={loading} />
+              <Input id="email" name="email" type="email" placeholder="you@example.com" autoComplete="email" required disabled={busy} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" name="password" type="password" placeholder="••••••••" required minLength={6} disabled={loading} />
+              <Input id="password" name="password" type="password" placeholder="At least 6 characters" autoComplete="new-password" required minLength={6} disabled={busy} />
             </div>
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Creating Account..." : "Create Account"}
+            <Button type="submit" className="w-full" disabled={busy}>
+              {loading ? "Creating Account..." : "Create Free Account"}
             </Button>
           </form>
-          <p className="text-center text-sm text-muted-foreground mt-4">
-            Already have an account? <Link href="/login" className="text-primary hover:underline">Sign in</Link>
+
+          <p className="text-center text-xs text-muted-foreground">
+            Free forever · No credit card · Your progress is saved automatically
+          </p>
+          <p className="text-center text-sm text-muted-foreground">
+            Already have an account?{" "}
+            <Link href={withRedirect("/login", redirectParam)} className="text-primary hover:underline">
+              Sign in
+            </Link>
           </p>
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={<div className="min-h-[calc(100vh-4rem)] flex items-center justify-center text-muted-foreground">Loading...</div>}>
+      <RegisterForm />
+    </Suspense>
   )
 }

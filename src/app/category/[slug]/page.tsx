@@ -1,166 +1,102 @@
-"use client"
+import type { Metadata } from "next"
+import { cache } from "react"
+import { notFound } from "next/navigation"
+import { prisma } from "@/lib/prisma/db"
+import { CategoryView } from "@/components/category/category-view"
+import { buildPageMetadata } from "@/lib/seo/metadata"
+import { cleanTitle } from "@/lib/seo/text"
 
-import { useEffect, useState } from "react"
-import { useParams } from "next/navigation"
-import Link from "next/link"
-import { motion, AnimatePresence } from "framer-motion"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { LandingEffects } from "@/components/landing/landing-effects"
+type Props = { params: Promise<{ slug: string }> }
 
-export default function CategoryPage() {
-  const params = useParams()
-  const slug = params?.slug as string
-  const [category, setCategory] = useState<any>(null)
-  const [images, setImages] = useState<string[]>([])
-  const [loading, setLoading] = useState(true)
-  const [showModal, setShowModal] = useState(false)
+const CATEGORY_DESCRIPTIONS: Record<string, string> = {
+  "hands-and-feet":
+    "Practice drawing hands and feet with timed reference images. Build knuckle, arch, and finger structure with quick pencil sketch drills.",
+  "object-drawing":
+    "Practice object drawing and still life sketching with timed references. Break everyday objects into simple shapes, then add light, shadow, and form.",
+  "human-figure":
+    "Practice figure drawing with timed human reference images. Study gesture, proportion, and anatomy in short sessions that build real skill.",
+  "cartoon-character":
+    "Practice cartoon character drawing with expressive reference images. Explore faces, poses, and stylization with timed sketching drills.",
+}
 
-  useEffect(() => {
-    let cancelled = false
-    setLoading(true)
-    Promise.all([
-      fetch(`/api/categories`).then((r) => r.json()).catch(() => ({ categories: [] })),
-      fetch(`/api/references?category=${slug}&limit=4`).then((r) => r.json()).catch(() => ({ images: [] })),
-    ]).then(([catData, refData]) => {
-      if (cancelled) return
-      const found = (catData.categories || []).find((c: any) => c.slug === slug)
-      setCategory(found || null)
-      setImages((refData.images || []).slice(0, 4).map((i: any) => i.url))
-      setLoading(false)
+const getCategory = cache(async (slug: string) => {
+  try {
+    const category = await prisma.category.findUnique({
+      where: { slug },
+      select: { id: true, name: true, slug: true, description: true },
     })
-    return () => { cancelled = true }
-  }, [slug])
+    if (!category) return null
 
-  useEffect(() => {
-    if (!loading && !category) {
-      const t = setTimeout(() => setShowModal(true), 400)
-      return () => clearTimeout(t)
+    // Only expose categories that actually have published references —
+    // empty categories are thin pages and should 404.
+    const [imageCount, previews] = await Promise.all([
+      prisma.referenceImage.count({
+        where: { categoryId: category.id, isPublished: 1 },
+      }),
+      prisma.referenceImage.findMany({
+        where: { categoryId: category.id, isPublished: 1 },
+        select: { url: true },
+        orderBy: { id: "asc" },
+        take: 4,
+      }),
+    ])
+
+    if (!imageCount) return null
+
+    return {
+      category: {
+        ...category,
+        name: cleanTitle(category.name),
+        description: category.description?.trim()
+          ? cleanTitle(category.description)
+          : category.description,
+        imageCount,
+      },
+      images: (previews || [])
+        .map((p: { url?: string }) => p.url)
+        .filter((url: string | undefined): url is string => Boolean(url)),
     }
-  }, [loading, category])
+  } catch {
+    return null
+  }
+})
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  const data = await getCategory(slug)
+  if (!data) {
+    return {
+      title: "Category Not Found",
+      robots: { index: false, follow: true },
+    }
+  }
+
+  const name = data.category.name
+  const title = /\bdrawing\b/i.test(name)
+    ? `${name} References`
+    : `${name} Drawing References`
+  const description =
+    CATEGORY_DESCRIPTIONS[data.category.slug] ||
+    data.category.description?.trim() ||
+    `Practice ${name.toLowerCase()} drawing with timed reference images, pencil sketch drills, and guided sessions on SketchOverFlow.`
+
+  return buildPageMetadata({
+    title,
+    description,
+    path: `/category/${data.category.slug}`,
+  })
+}
+
+export default async function CategoryPage({ params }: Props) {
+  const { slug } = await params
+  const data = await getCategory(slug)
+  if (!data) notFound()
 
   return (
-    <div className="min-h-[calc(100vh-4rem)]">
-      <LandingEffects />
-
-      <section className="border-b border-border bg-muted/30">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="space-y-4"
-          >
-            <Link href="/#categories" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              ← All Categories
-            </Link>
-            {loading ? (
-              <h1 className="text-4xl sm:text-5xl font-bold text-muted-foreground">Loading…</h1>
-            ) : category ? (
-              <>
-                <div className="flex items-center gap-4">
-                  <span className="text-4xl text-primary">{category.icon || ""}</span>
-                  <h1 className="text-4xl sm:text-5xl font-bold">{category.name}</h1>
-                </div>
-                {category.description && (
-                  <p className="text-lg text-muted-foreground max-w-2xl">{category.description}</p>
-                )}
-                <div className="flex items-center gap-4 pt-2">
-                  <div className="text-sm text-muted-foreground">
-                    <span className="font-semibold text-foreground tabular-nums">{category.imageCount?.toLocaleString() || 0}</span> reference images
-                  </div>
-                </div>
-                <div className="flex gap-3 pt-4">
-                  <Link href={`/practice?category=${slug}`}>
-                    <Button size="lg" className="text-base">
-                      Start Practicing
-                      <svg className="ml-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                      </svg>
-                    </Button>
-                  </Link>
-                </div>
-              </>
-            ) : null}
-          </motion.div>
-        </div>
-      </section>
-
-      {!loading && category && (
-        <section className="py-12">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="text-2xl font-bold">Reference Preview</h2>
-                <p className="text-sm text-muted-foreground mt-1">A glimpse of what you'll draw</p>
-              </div>
-              <Link href={`/practice?category=${slug}`}>
-                <Button variant="outline" size="sm">
-                  Start Drawing →
-                </Button>
-              </Link>
-            </div>
-            {images.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-                {images.map((url, i) => (
-                  <motion.div
-                    key={url + i}
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true, margin: "-50px" }}
-                    transition={{ duration: 0.4, delay: i * 0.04 }}
-                    className="aspect-[3/4] rounded-none overflow-hidden bg-muted border border-border hover:border-foreground/30 transition-all duration-300 relative group"
-                  >
-                    <img src={url} alt="" className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300 pointer-events-none" />
-                  </motion.div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-muted-foreground">No preview images yet.</p>
-            )}
-          </div>
-        </section>
-      )}
-
-      <AnimatePresence>
-        {showModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-            onClick={() => setShowModal(false)}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Card className="max-w-md w-full">
-                <CardContent className="p-8 text-center space-y-4">
-                  <div className="text-6xl">🚧</div>
-                  <h3 className="text-2xl font-bold">Coming Soon</h3>
-                  <p className="text-muted-foreground">
-                    <span className="capitalize font-medium text-foreground">{slug?.replace(/-/g, " ")}</span> category is not available yet.
-                    <br />
-                    We're curating the best reference images for this category.
-                  </p>
-                  <div className="flex gap-2 justify-center pt-2">
-                    <Link href="/#categories">
-                      <Button>Browse Available</Button>
-                    </Link>
-                    <Button variant="outline" onClick={() => setShowModal(false)}>Close</Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+    <CategoryView
+      slug={data.category.slug}
+      category={data.category}
+      images={data.images}
+    />
   )
 }

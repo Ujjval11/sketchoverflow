@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { LandingEffects } from "@/components/landing/landing-effects"
 import { DIFFICULTY_OPTIONS } from "@/lib/utils/constants"
+import Link from "next/link"
 import { useEffect, useState } from "react"
 
 export default function ChallengesPage() {
@@ -127,20 +128,33 @@ export default function ChallengesPage() {
         </section>
       ) : (
         <Card>
-          <CardContent className="p-12 text-center space-y-2">
-            <p className="text-xs font-semibold tracking-[0.2em] uppercase text-primary">Empty</p>
+          <CardContent className="p-12 text-center space-y-3">
+            <p className="text-xs font-semibold tracking-[0.2em] uppercase text-primary">Challenges</p>
             <p className="text-lg font-medium">No Active Challenges Right Now</p>
-            <p className="text-sm text-muted-foreground">Check back soon for new creative challenges!</p>
+            <p className="text-sm text-muted-foreground">Check back soon — meanwhile keep your streak alive with a quick timed session.</p>
+            <Link href="/practice" className="inline-block pt-1">
+              <Button variant="outline" size="sm">Start Timed Practice</Button>
+            </Link>
           </CardContent>
         </Card>
       )}
 
       {challenges.length === 0 && (
         <Card>
-          <CardContent className="p-12 text-center space-y-2">
+          <CardContent className="p-12 text-center space-y-3">
             <p className="text-xs font-semibold tracking-[0.2em] uppercase text-primary">Soon</p>
             <p className="text-lg font-medium">Challenges Coming Soon</p>
-            <p className="text-sm text-muted-foreground">The admin is setting up exciting drawing challenges for you.</p>
+            <p className="text-sm text-muted-foreground">New drawing challenges are on the way. Build your skills with timed practice now.</p>
+            <div className="flex flex-wrap justify-center gap-3 pt-1">
+              <Link href="/practice">
+                <Button size="sm">Start Timed Practice</Button>
+              </Link>
+              {!user && (
+                <Link href="/register?redirect=/practice">
+                  <Button variant="outline" size="sm">Create Free Account</Button>
+                </Link>
+              )}
+            </div>
           </CardContent>
         </Card>
       )}

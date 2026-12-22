@@ -174,7 +174,14 @@ export function Navbar() {
               )}
             </div>
           ) : (
-            !loading && <Link href="/login"><Button size="sm">Sign In</Button></Link>
+            !loading && (
+              <div className="flex items-center gap-4">
+                <Link href="/login" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                  Sign In
+                </Link>
+                <Link href="/register"><Button size="sm">Join Free</Button></Link>
+              </div>
+            )
           )}
         </nav>
 
@@ -227,7 +234,16 @@ export function Navbar() {
                 </div>
               </div>
             </>
-          ) : <Link href="/login" onClick={() => setMobileOpen(false)}><Button size="sm">Sign In</Button></Link>}
+          ) : (
+            <div className="flex items-center gap-3 pt-1">
+              <Link href="/login" onClick={() => setMobileOpen(false)} className="flex-1">
+                <Button variant="outline" size="sm" className="w-full">Sign In</Button>
+              </Link>
+              <Link href="/register" onClick={() => setMobileOpen(false)} className="flex-1">
+                <Button size="sm" className="w-full">Join Free</Button>
+              </Link>
+            </div>
+          )}
         </div>
       )}
     </header>

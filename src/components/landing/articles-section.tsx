@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card"
 import { motion } from "framer-motion"
 import { useEffect, useState } from "react"
 import { GUIDES } from "@/lib/seo/guides"
+import { cleanTitle } from "@/lib/seo/text"
 
 const container = {
   hidden: {},
@@ -116,7 +117,7 @@ export function ArticlesSection() {
                         <div className="bg-muted overflow-hidden">
                           <img
                             src={article.imageUrl}
-                            alt={article.title}
+                            alt={cleanTitle(article.title)}
                             className="w-full h-auto object-contain group-hover:scale-105 transition-transform duration-500"
                           />
                         </div>
@@ -130,11 +131,11 @@ export function ArticlesSection() {
                       )}
                       <div className="p-4 space-y-2 flex flex-col flex-1">
                         <h4 className="font-bold text-sm group-hover:text-primary transition-colors line-clamp-2">
-                          {article.title}
+                          {cleanTitle(article.title)}
                         </h4>
                         {article.excerpt && (
                           <p className="text-xs text-muted-foreground line-clamp-2 flex-1">
-                            {article.excerpt}
+                            {cleanTitle(article.excerpt)}
                           </p>
                         )}
                         <div className="flex items-center gap-2 text-xs text-muted-foreground pt-2 border-t border-border">

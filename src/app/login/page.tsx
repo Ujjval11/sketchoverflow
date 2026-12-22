@@ -8,6 +8,9 @@ import { Label } from "@/components/ui/label"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import Link from "next/link"
 import { signInWithEmail } from "@/lib/auth-actions"
+import { startGoogleSignIn } from "@/lib/auth-client"
+import { sanitizeRedirect, withRedirect } from "@/lib/utils/redirect"
+import { trackEvent } from "@/lib/analytics"
 
 const OAUTH_ERRORS: Record<string, string> = {
   account_not_linked:
@@ -39,8 +42,10 @@ function friendlyOAuthError(code: string): string {
 
 function LoginForm() {
   const searchParams = useSearchParams()
-  const redirect = searchParams.get("redirect") || ""
+  const redirectParam = searchParams.get("redirect") || ""
+  const redirect = sanitizeRedirect(redirectParam, "")
   const oauthError = searchParams.get("error") || ""
+  const resetSuccess = searchParams.get("reset") === "1"
   const [error, setError] = useState(() =>
     oauthError ? friendlyOAuthError(oauthError) : ""
   )
@@ -59,6 +64,7 @@ function LoginForm() {
     if (res?.error) {
       setError(res.error)
     } else if (res?.success) {
+      trackEvent("login", { method: "email" })
       window.location.href = res.redirectTo || "/"
     }
   }
@@ -67,21 +73,12 @@ function LoginForm() {
     setLoading(true)
     setError("")
     try {
-      const res = await fetch("/api/auth/sign-in/social", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ provider: "google", callbackURL: redirect || "/" }),
+      await startGoogleSignIn({
+        redirect: redirectParam,
+        defaultRedirect: "/",
       })
-      const data = await res.json()
-      if (data.url) {
-        window.location.href = data.url
-      } else {
-        setError("Failed to initiate Google sign-in")
-        setLoading(false)
-      }
-    } catch {
-      setError("Failed to connect to Google")
+    } catch (e: any) {
+      setError(e?.message || "Failed to connect to Google")
       setLoading(false)
     }
   }
@@ -93,6 +90,11 @@ function LoginForm() {
         <p className="text-sm text-muted-foreground mt-1">Welcome back to SketchOverFlow</p>
       </CardHeader>
       <CardContent className="space-y-4">
+        {resetSuccess && !error && (
+          <p className="text-sm text-success bg-success/5 p-3">
+            Your password has been updated. Sign in with your new password.
+          </p>
+        )}
         {error && <p className="text-sm text-error bg-error/5 rounded-none p-3">{error}</p>}
         <form action={handleEmail} className="space-y-4">
           <input type="hidden" name="redirect" value={redirect} />
@@ -119,7 +121,10 @@ function LoginForm() {
         </Button>
 
         <p className="text-center text-sm text-muted-foreground">
-          Don&apos;t have an account? <Link href="/register" className="text-primary hover:underline">Sign up</Link>
+          Don&apos;t have an account?{" "}
+          <Link href={withRedirect("/register", redirect)} className="text-primary hover:underline">
+            Create a free account
+          </Link>
         </p>
         <p className="text-center text-xs text-muted-foreground">
           <Link href="/forgot-password" className="hover:underline">Forgot password?</Link>

@@ -1,11 +1,12 @@
 import type { Metadata } from "next"
+import { buildPageMetadata } from "@/lib/seo/metadata"
 
-export const metadata: Metadata = {
-  title: "Pencil Sketch & Drawing Practice",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Online Pencil Sketch & Drawing Practice",
   description:
-    "Pencil sketch and timed drawing practice with curated references. Choose a category, set a timer, and practice sketching online.",
-  alternates: { canonical: "/practice" },
-}
+    "Practice pencil sketching and timed drawing online with curated reference images. Choose a subject, set a timer, and build a daily drawing habit.",
+  path: "/practice",
+})
 
 export default function PracticeLayout({ children }: { children: React.ReactNode }) {
   return children

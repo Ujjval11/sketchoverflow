@@ -8,6 +8,7 @@ import { useSearchParams, useRouter } from "next/navigation"
 import { CategoryTiles } from "@/components/landing/category-tiles"
 import { useEffect, useRef, useState, useCallback } from "react"
 import { TIMER_OPTIONS, DIFFICULTY_OPTIONS } from "@/lib/utils/constants"
+import { trackEvent } from "@/lib/analytics"
 
 type Step = "category" | "difficulty" | "time" | "active" | "complete"
 
@@ -32,6 +33,7 @@ function PracticeContent() {
   const currentIndexRef = useRef(0)
   const selectedTimeRef = useRef(60)
   const completedRef = useRef(false)
+  const completeTrackedRef = useRef(false)
   const savingRef = useRef(false)
   const groupRef = useRef("")
 
@@ -106,6 +108,7 @@ function PracticeContent() {
     setSelectedTime(duration)
     selectedTimeRef.current = duration
     completedRef.current = false
+    completeTrackedRef.current = false
     groupRef.current = crypto.randomUUID()
     const r = await fetch(`/api/references?category=${selectedCat.slug}&duration=${duration}&difficulty=${selectedDifficulty}&limit=50`)
     const d = await r.json()
@@ -121,6 +124,11 @@ function PracticeContent() {
     setTimeLeft(duration)
     setSessionStats({ completed: 0, skipped: 0 })
     setStep("active")
+    trackEvent("start_practice", {
+      category: selectedCat?.slug,
+      duration,
+      difficulty: selectedDifficulty,
+    })
   }
 
   const advanceImage = useCallback(() => {
@@ -152,6 +160,17 @@ function PracticeContent() {
     }, 1000)
     return () => clearInterval(timer)
   }, [step, isPaused, selectedTime, advanceImage])
+
+  useEffect(() => {
+    if (step !== "complete" || completeTrackedRef.current) return
+    completeTrackedRef.current = true
+    trackEvent("complete_session", {
+      category: selectedCat?.slug,
+      duration: selectedTimeRef.current,
+      completed: sessionStats.completed,
+      skipped: sessionStats.skipped,
+    })
+  }, [step, selectedCat, sessionStats.completed, sessionStats.skipped])
 
   function skipImage() {
     const idx = currentIndexRef.current

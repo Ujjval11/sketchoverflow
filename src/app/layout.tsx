@@ -4,6 +4,8 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { AuthProvider } from "@/components/auth/auth-provider"
 import { Navbar } from "@/components/layout/navbar"
 import { SITE_NAME, SITE_URL } from "@/lib/utils/constants"
+import { Analytics } from "@/components/analytics/analytics"
+import { AuthConversionTracker } from "@/components/analytics/auth-conversion-tracker"
 import "./globals.css"
 
 const fraunces = Fraunces({
@@ -21,26 +23,34 @@ export const metadata: Metadata = {
     template: `%s · ${SITE_NAME}`,
   },
   description:
-    "Sketching and drawing practice for artists — human anatomy, pencil sketch, object sketching, and figure references, every day.",
+    "Online pencil sketch and drawing practice for artists — timed human anatomy, gesture, object sketching, and figure drawing references you can practice every day.",
   applicationName: SITE_NAME,
   keywords: [
     "pencil sketch",
+    "pencil sketch practice",
+    "pencil sketch practice online",
+    "practice pencil online",
     "sketching practice",
     "drawing practice",
+    "drawing practice online",
     "sketch practice",
     "practice sketching online",
     "human anatomy",
     "anatomy drawing",
+    "human anatomy drawing practice",
     "anatomy for artists",
     "figure drawing",
     "figure references",
     "gesture drawing",
+    "gesture drawing practice",
     "object sketching",
     "object drawing",
     "still life drawing",
     "perspective drawing",
+    "perspective drawing practice",
     "drawing references",
     "timed drawing practice",
+    "drawing challenges",
     "learn to sketch",
     "SketchOverFlow",
   ],
@@ -52,7 +62,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: `${SITE_NAME} — Pencil Sketch & Drawing Practice Online`,
     description:
-      "Sketching and drawing practice for artists — human anatomy, pencil sketch, object sketching, and figure references, every day.",
+      "Online pencil sketch and drawing practice for artists — timed human anatomy, gesture, object sketching, and figure drawing references you can practice every day.",
     url: SITE_URL,
     locale: "en_US",
     images: [{ url: "/opengraph-image" }],
@@ -61,7 +71,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${SITE_NAME} — Pencil Sketch & Drawing Practice Online`,
     description:
-      "Sketching and drawing practice for artists — human anatomy, pencil sketch, object sketching, and figure references, every day.",
+      "Online pencil sketch and drawing practice for artists — timed human anatomy, gesture, object sketching, and figure drawing references you can practice every day.",
     images: ["/opengraph-image"],
   },
   robots: {
@@ -81,18 +91,36 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AuthProvider>
             <Navbar />
             <main>{children}</main>
+            <AuthConversionTracker />
           </AuthProvider>
         </ThemeProvider>
+        <Analytics />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "WebSite",
-              name: SITE_NAME,
-              url: SITE_URL,
-              description:
-                "Sketching and drawing practice for artists — human anatomy, pencil sketch, object sketching, and figure references, every day.",
+              "@graph": [
+                {
+                  "@type": "WebSite",
+                  "@id": `${SITE_URL}/#website`,
+                  name: SITE_NAME,
+                  url: SITE_URL,
+                  description:
+                    "Online pencil sketch and drawing practice for artists — timed human anatomy, gesture, object sketching, and figure drawing references you can practice every day.",
+                  publisher: { "@id": `${SITE_URL}/#organization` },
+                },
+                {
+                  "@type": "Organization",
+                  "@id": `${SITE_URL}/#organization`,
+                  name: SITE_NAME,
+                  url: SITE_URL,
+                  logo: {
+                    "@type": "ImageObject",
+                    url: `${SITE_URL}/icon.svg`,
+                  },
+                },
+              ],
             }),
           }}
         />

@@ -11,9 +11,13 @@ import { useState } from "react"
 export default function ForgotPasswordPage() {
   const [sent, setSent] = useState(false)
   const [error, setError] = useState("")
+  const [loading, setLoading] = useState(false)
 
   async function handleSubmit(form: FormData) {
+    setError("")
+    setLoading(true)
     const res = await resetPassword(form)
+    setLoading(false)
     if (res?.error) setError(res.error)
     else setSent(true)
   }
@@ -25,7 +29,9 @@ export default function ForgotPasswordPage() {
           <CardContent className="py-8 space-y-4">
             <div className="text-4xl">📧</div>
             <p className="font-medium">Check your email</p>
-            <p className="text-sm text-muted-foreground">We sent you a password reset link.</p>
+            <p className="text-sm text-muted-foreground">
+              If an account exists for that email, we sent a password reset link. The link expires in 1 hour.
+            </p>
             <Link href="/login"><Button variant="outline">Back to Sign In</Button></Link>
           </CardContent>
         </Card>
@@ -45,9 +51,11 @@ export default function ForgotPasswordPage() {
           <form action={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" type="email" placeholder="you@example.com" required />
+              <Input id="email" name="email" type="email" placeholder="you@example.com" required disabled={loading} />
             </div>
-            <Button type="submit" className="w-full">Send Reset Link</Button>
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? "Sending..." : "Send Reset Link"}
+            </Button>
           </form>
           <p className="text-center text-sm text-muted-foreground">
             <Link href="/login" className="text-primary hover:underline">Back to Sign In</Link>

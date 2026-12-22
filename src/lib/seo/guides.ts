@@ -18,9 +18,9 @@ export type Guide = {
 export const GUIDES: Guide[] = [
   {
     slug: "pencil-sketch-practice",
-    title: "Pencil Sketch Practice: A Daily Routine That Builds Skill",
+    title: "Pencil Sketch Practice: Daily Timed Drawing Drills",
     description:
-      "Learn how to practice pencil sketching every day with timed drills, contour work, and reference studies. A practical routine for beginners and improving artists.",
+      "Practice pencil sketching online with timed drills, contour exercises, and a simple daily routine. Build line control and observation in 20 minutes a day.",
     eyebrow: "Pencil sketch",
     keywords: [
       "pencil sketch practice",
@@ -89,9 +89,9 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "human-anatomy-drawing",
-    title: "Human Anatomy Drawing: Practice Structure Before Detail",
+    title: "Human Anatomy Drawing Practice: Timed Figure Exercises",
     description:
-      "A practical approach to human anatomy drawing for artists — landmarks, proportion, gesture, and timed figure references you can practice every day.",
+      "Practice human anatomy drawing online with proportion landmarks, gesture drills, and timed figure references. Build structure before detail every day.",
     eyebrow: "Anatomy",
     keywords: [
       "human anatomy drawing",
@@ -159,9 +159,9 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "object-sketching-practice",
-    title: "Object Sketching Practice: See Shapes, Not Things",
+    title: "Object Sketching Practice: Timed Drawing Drills",
     description:
-      "Improve object sketching with contour drills, perspective boxes, and timed still-life practice. Learn to break everyday objects into simple shapes.",
+      "Practice object sketching with contour drills, shape breakdown, perspective boxes, and timed still-life references. See simple shapes before details.",
     eyebrow: "Object sketching",
     keywords: [
       "object sketching practice",
@@ -214,9 +214,9 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "gesture-drawing-practice",
-    title: "Gesture Drawing Practice for Fluid Figure Sketches",
+    title: "Gesture Drawing Practice: 30-Second Figure Drills",
     description:
-      "Learn gesture drawing practice routines — line of action, rhythm, and 30-second poses — to sketch figures faster and with more life.",
+      "Improve gesture drawing practice with 30-second poses, line-of-action drills, and timed figure sessions that make sketches faster and more fluid.",
     eyebrow: "Gesture",
     keywords: [
       "gesture drawing practice",
@@ -274,9 +274,9 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "timed-drawing-exercises",
-    title: "Timed Drawing Exercises to Improve Sketching Fast",
+    title: "Timed Drawing Exercises: 30-Second to 10-Minute Drills",
     description:
-      "Structured timed drawing exercises for sketching — 30-second studies to 10-minute renders — to build speed, observation, and confidence.",
+      "Structured timed drawing exercises for sketching — 30-second studies to 10-minute renders — that build speed, observation, and confidence.",
     eyebrow: "Timed practice",
     keywords: [
       "timed drawing exercises",
@@ -333,9 +333,9 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "perspective-drawing-practice",
-    title: "Perspective Drawing Practice: Boxes, Horizons, and Depth",
+    title: "Perspective Drawing Practice: Boxes & Depth Drills",
     description:
-      "Practice perspective drawing with simple boxes, horizon lines, and one-point and two-point exercises that make depth feel natural.",
+      "Practice perspective drawing online with horizon lines, vanishing points, one-point and two-point box drills, and timed sketching sessions.",
     eyebrow: "Perspective",
     keywords: [
       "perspective drawing practice",
@@ -400,9 +400,9 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "drawing-hands-and-feet",
-    title: "Drawing Hands and Feet: Structure Before Details",
+    title: "Drawing Hands and Feet: Structure & Timed Practice",
     description:
-      "Learn to draw hands and feet with simple forms, landmarks, and timed practice drills so fingers and arches stop looking stiff.",
+      "Learn to draw hands and feet with simple forms, joint landmarks, and timed practice drills so fingers, arches, and gestures stop looking stiff.",
     eyebrow: "Hands & feet",
     keywords: [
       "how to draw hands",
@@ -473,9 +473,9 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "figure-drawing-for-beginners",
-    title: "Figure Drawing for Beginners: A Simple Starting Path",
+    title: "Figure Drawing for Beginners: Proportions & Gesture",
     description:
-      "A beginner-friendly path into figure drawing — gesture, proportion landmarks, and short timed sessions you can start today.",
+      "A beginner-friendly path into figure drawing — gesture, proportion landmarks, and short timed practice sessions you can start today.",
     eyebrow: "Figure drawing",
     keywords: [
       "figure drawing for beginners",
@@ -538,9 +538,9 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "still-life-sketching",
-    title: "Still Life Sketching: Light, Shape, and Everyday Objects",
+    title: "Still Life Sketching Practice: Light, Shape & Form",
     description:
-      "Still life sketching exercises with everyday objects — shape breakdown, light direction, and timed compositions for stronger drawings.",
+      "Practice still life sketching with everyday objects — shape breakdown, light direction, value studies, and timed drawing sessions for stronger art.",
     eyebrow: "Still life",
     keywords: [
       "still life sketching",
@@ -597,9 +597,9 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "daily-sketch-habit",
-    title: "How to Build a Daily Sketch Habit That Sticks",
+    title: "Daily Sketch Habit: How to Practice Drawing Every Day",
     description:
-      "Build a daily sketch habit with short sessions, streak tracking, and realistic goals — so drawing practice becomes automatic.",
+      "Build a daily sketch habit with short timed sessions, streak tracking, and realistic goals — so drawing practice becomes automatic.",
     eyebrow: "Daily habit",
     keywords: [
       "daily sketch habit",
